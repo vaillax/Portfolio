@@ -4,8 +4,11 @@ interface Props {
   src: string | null;
   alt: string;
   seed?: number;
+  /** Set for an image at the top of a page, so it loads right away. */
+  eager?: boolean;
+  sizes?: string;
 }
-const { src, alt, seed = 0 } = Astro.props;
+const { src, alt, seed = 0, eager = false, sizes = "(max-width: 720px) 92vw, 520px" } = Astro.props;
 const hues = [
   ["#00274c", "#ffcb05"],
   ["#0d1b3d", "#6b9bff"],
@@ -22,11 +25,11 @@ const small = src && src.endsWith(".webp") ? src.replace(/\.webp$/, "-640.webp")
     class="img"
     src={src}
     srcset={small ? `${small} 640w, ${src} 1200w` : undefined}
-    sizes={small ? "(max-width: 720px) 92vw, 520px" : undefined}
+    sizes={small ? sizes : undefined}
     width="1200"
     height="675"
     alt={alt}
-    loading="lazy"
+    loading={eager ? "eager" : "lazy"}
     decoding="async"
   />
 ) : (

@@ -4,8 +4,15 @@ import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import { profile } from "../data/site";
 
-const title = `${profile.name} · Software Engineer`;
-const description = `${profile.tagline} ${profile.subtitle}`;
+interface Props {
+  /** Page name. The home page leaves these out and uses the defaults. */
+  title?: string;
+  description?: string;
+}
+const title = Astro.props.title
+  ? `${Astro.props.title} · ${profile.name}`
+  : `${profile.name} · Computer Science at Michigan`;
+const description = Astro.props.description ?? `${profile.tagline} ${profile.status}.`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og.png", Astro.site).href;
 ---

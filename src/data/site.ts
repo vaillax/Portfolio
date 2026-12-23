@@ -9,8 +9,8 @@ export const profile = {
   handle: "alexander",
   tagline: "I build AI systems that take the busywork off people's plates.",
   subtitle:
-    "Computer Science (B.S.E.) junior at the University of Michigan working where AI, accessibility, and real-world workflows meet.",
-  status: "Open to SWE internships",
+    "I'm a computer science junior at the University of Michigan. I make web apps, AI workflows, and Roblox games.",
+  status: "Open to SWE internships, Summer 2027",
   location: "Ann Arbor, MI",
   graduation: "May 2028",
   resume: "/resume.pdf",
@@ -23,38 +23,71 @@ export const links = {
 };
 
 export const nav = [
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "About", href: "#about" },
-  { label: "Leadership", href: "#leadership" },
-  { label: "Contact", href: "#contact" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Experience", href: "/#experience" },
+  { label: "About", href: "/#about" },
+  { label: "Leadership", href: "/#leadership" },
+  { label: "Contact", href: "/#contact" },
+];
+
+/** Desktop hero panel. Each number must match a project below. */
+export const results = [
+  {
+    value: "20%",
+    text: "less admin and prep time for gift officers using my AI workflow",
+    href: "/projects/ross-ai-agent/",
+  },
+  {
+    value: "350+",
+    text: "automated tests behind the club website I launched",
+    href: "/projects/roblox-at-um/",
+  },
+  {
+    value: "300+",
+    text: "student users of the resource site I built for oSTEM",
+    href: "/#ostem-resource-hub",
+  },
 ];
 
 export const about = {
   paragraphs: [
-    "I'm a junior at the University of Michigan studying Computer Science (B.S.E.). I like building technology that makes systems more accessible, efficient, and human-centered.",
+    "In 2026 I automated prep work for gift officers at the Ross School of Business, launched my club's website, and joined a research team studying AI accountability. I also design Roblox games, and I cofounded the Roblox club at Michigan.",
   ],
   education: {
     school: "University of Michigan, College of Engineering",
     degree: "Computer Science (B.S.E.)",
-    dates: "Aug 2024 – May 2028",
+    dates: "Expected May 2028",
     coursework: [
-      "EECS 280 · Programming & Data Structures",
-      "EECS 203 · Discrete Mathematics",
-      "EECS 245 · Math for Machine Learning",
-      "EECS 201 · CS Pragmatics",
-      "STATS 250 · Statistics & Data Analysis",
-      "ENTR 475/485 · Mcity TechLab",
+      "Programming & Data Structures (EECS 280)",
+      "Discrete Math (EECS 203)",
+      "Math for Machine Learning (EECS 245)",
+      "CS Pragmatics (EECS 201)",
+      "Statistics (STATS 250)",
+      "Mcity TechLab (ENTR 475/485)",
     ],
   },
   skills: [
     { group: "Languages", items: ["C++", "Python", "JavaScript", "HTML/CSS", "R", "Lua"] },
-    { group: "Tools", items: ["n8n", "Maizey", "GitHub", "Roblox Studio", "AWS Cloud9", "Xcode", "Replit"] },
+    {
+      group: "Tools",
+      items: [
+        "Git/GitHub",
+        "Supabase",
+        "Vercel",
+        "n8n",
+        "AWS Cloud9",
+        "Roblox Studio",
+        "Onshape",
+        "Xcode",
+        "AI coding tools",
+      ],
+    },
   ],
   honors: [
     "Hispanic Scholarship Fund Scholar (2026), 1 of 10,000 from 56,000+ applicants",
-    "Honorable Mention, George M. Landes Prize for Technical Communication",
-    "Detroit Promise Scholar · Global Scholars Program · MRADS",
+    "Honorable Mention, George M. Landes Prize for Technical Communication (2026)",
+    "Bowman-UROP Equity Fellow (2026)",
+    "Detroit Promise Scholar",
   ],
 };
 
@@ -64,59 +97,59 @@ export type Job = {
   location: string;
   dates: string;
   highlight?: boolean;
-  /** Slug of a project card (see `projects`) that covers this role in detail. */
-  project?: string;
-  tags?: string[];
+  /** Where to read more: a case study page or a project card. */
+  more?: { label: string; href: string };
   bullets: string[];
 };
 
+// Software and technical roles first, then the rest.
 export const experience: Job[] = [
-  {
-    company: "TrubAI",
-    role: "Intern · Behavioral Ontology",
-    location: "Ann Arbor, MI",
-    dates: "Jan 2026 – Dec 2026",
-    highlight: true,
-    tags: ["Ontology", "Knowledge Representation", "SLM"],
-    project: "trubai-ontology",
-    bullets: [
-      "Built the foundational ontology for the behavioral decision-making layer of TrubAI's small language model.",
-      "Designed taxonomies and structured logic that model how people make choices in urban systems, why they behave the way they do, and which interventions change outcomes.",
-    ],
-  },
   {
     company: "Ross School of Business",
     role: "Development Summer Intern (D-SIP)",
     location: "Ann Arbor, MI",
     dates: "May 2026 – Aug 2026",
     highlight: true,
-    tags: ["n8n", "Maizey", "AI Agents"],
-    project: "ross-ai-agent",
+    more: { label: "Read the case study", href: "/projects/ross-ai-agent/" },
     bullets: [
-      "Designed and built an AI administrative agent from autonomous n8n workflows and Maizey.",
-      "Cut the time gift officers spent on admin and prep work by 20% once they adopted the workflows.",
+      "Built an n8n workflow connecting Google Workspace and OpenAI agents, used by 10+ gift officers.",
+      "Cut their administrative and prep time by 20%, measured with surveys before and after adoption.",
     ],
+  },
+  {
+    company: "TrubAI",
+    role: "Intern",
+    location: "Ann Arbor, MI",
+    dates: "Jan 2026 – Dec 2026",
+    highlight: true,
+    bullets: [
+      "Built the foundational ontology for a small language model's behavioral decision-making layer, structuring complex datasets with JSON, spreadsheets, and some Python.",
+    ],
+  },
+  {
+    company: "UROP, University of Michigan",
+    role: "Research Assistant",
+    location: "Ann Arbor, MI",
+    dates: "Nov 2026 – Present",
+    highlight: true,
+    bullets: ["Research AI contestability on a faculty-led team studying AI accountability."],
   },
   {
     company: "Joy of Coding, University of Michigan",
     role: "Coach",
     location: "Ann Arbor, MI",
     dates: "May 2026 – Aug 2026",
-    tags: ["Python", "C++", "Teaching"],
     bullets: [
-      "Coached high school students in Python and C++ through 1-on-1 sessions.",
-      "Graded assignments for a program in which 700+ students completed the course.",
+      "Coached and graded high school students in Python and C++. 700+ students completed the program.",
     ],
   },
   {
-    company: "Center for Research on Learning and Teaching",
-    role: "Student Assistant, Comms & Tech Support",
+    company: "Center for Research on Learning and Teaching (CRLT)",
+    role: "Student Assistant, External Communications & Technology Support",
     location: "Remote",
     dates: "Jan 2026 – Aug 2026",
-    tags: ["WCAG", "ADA", "QA"],
     bullets: [
-      "Remediated university documents and digital resources for ADA compliance.",
-      "Audited the CRLT website and course offerings against WCAG-aligned practices and did QA across web content.",
+      "Remediated documents, web content, and course pages for ADA compliance using WCAG-aligned practices.",
     ],
   },
   {
@@ -124,11 +157,7 @@ export const experience: Job[] = [
     role: "Summer Legal Intern",
     location: "Detroit, MI",
     dates: "Jun 2025 – Aug 2025",
-    tags: ["Research", "Writing"],
-    bullets: [
-      "Prepared 5+ memos that attorneys used to evaluate compliance risk in corporate transactions and active litigation.",
-      "Worked with corporate, litigation, and IP teams to document deal structures and legal strategy.",
-    ],
+    bullets: ["Prepared 5+ memos attorneys used to evaluate compliance risk."],
   },
 ];
 
@@ -137,7 +166,7 @@ export type Project = {
   kicker: string;
   description: string;
   tags: string[];
-  /** Anchor id for the card, so an Experience entry can link to it. */
+  /** Anchor id for the card, so other parts of the site can link to it. */
   slug?: string;
   /**
    * Path under /public to a 1200×675 .webp, e.g. "/projects/jarvis.webp". A 640px-wide copy
@@ -146,60 +175,63 @@ export type Project = {
   image: string | null;
   /** Describes what the screenshot shows, for screen readers. */
   imageAlt?: string;
+  /** Path of a case study page (see `caseStudies`). The card title links here first. */
+  caseStudy?: string;
   links?: { label: string; href: string }[];
   featured?: boolean;
   /** Set true to keep the project in this file but not show it on the site. */
   hidden?: boolean;
 };
 
+// Descriptions: what it is, what I did, what came of it. 45 words or fewer.
 export const projects: Project[] = [
   {
     title: "Roblox at UM Club Website",
-    kicker: "Roblox at UM · 2026",
+    kicker: "Roblox at UM · Nov 2026 – Present",
     description:
-      "The club's site for events, RSVPs, and QR-code attendance check-in, built to replace a Google Form. I made the product, architecture, and security decisions and built it with AI coding tools: umich-only Google sign-in, Postgres row-level security, and 400+ automated tests in CI.",
-    tags: ["Next.js 16", "Supabase", "Vercel", "PWA / Web Push", "Playwright", "GitHub Actions"],
+      "Events, RSVPs, and QR-code check-in for the club, replacing a Google Form. I made the product, architecture, and security decisions and built it with AI coding tools. Live since November 2026, with 350+ automated tests.",
+    tags: ["Next.js", "TypeScript", "Supabase", "Playwright", "GitHub Actions"],
     slug: "roblox-at-um",
     image: "/projects/roblox-at-um.webp",
     imageAlt:
       "Home page of the Roblox at UM club website, with Join the club and View Events buttons above an Upcoming Events list.",
+    caseStudy: "/projects/roblox-at-um/",
     links: [{ label: "Live site", href: "https://robloxatum.vercel.app" }],
     featured: true,
   },
   {
     title: "AI Admin Agent for Gift Officers",
-    kicker: "Ross School of Business · 2026",
+    kicker: "Ross · May 2026 – Aug 2026",
     description:
-      "An autonomous agent built from n8n workflows and Maizey, U-M's AI platform. Gift officers hand it the prep work: it drafts contact reports, event briefs, donor follow-up emails, and research briefs from public and institutional data. After adoption it cut their admin time by 20%.",
-    tags: ["n8n", "Maizey", "LLM workflows", "Automation"],
+      "An n8n workflow with OpenAI agents that creates contact reports, event briefs, donor follow-up emails, and research briefs. I turned staff needs into requirements, built it, and documented it. 10+ gift officers used it, and it cut their admin and prep time by 20%.",
+    tags: ["n8n", "OpenAI agents", "Google Workspace"],
     slug: "ross-ai-agent",
     image: "/projects/ross-ai-agent.webp",
     imageAlt:
       "n8n workflow canvas: a Switch node routes each request to a Research, Interactions, Event Brief or Follow-up model, which then creates documents and sends email.",
+    caseStudy: "/projects/ross-ai-agent/",
     featured: true,
   },
   {
-    title: "Behavioral Ontology for an SLM",
-    kicker: "TrubAI · 2026",
+    title: "Shattered Reach",
+    kicker: "Roblox game · In development",
     description:
-      "The knowledge layer behind TrubAI's small language model. It's a structured ontology and set of taxonomies that encode how people make decisions in urban systems, why they act the way they do, and which interventions are likely to change outcomes. It turns behavioral-science research into semantic relationships the model can reason over.",
-    tags: ["Ontology engineering", "Knowledge graphs", "Behavioral science"],
+      "An elemental PvP game on Roblox for PC and mobile. I design it, write the specs, direct AI coding agents, and playtest. Attack warnings match hitboxes, and there is a low-effects mode. An older version is live.",
+    tags: ["Roblox Studio", "Lua", "Game design"],
+    slug: "shattered-reach",
+    image: null,
+    featured: true,
+  },
+  {
+    title: "Behavioral Ontology for a Small Language Model",
+    kicker: "TrubAI · Jan 2026 – Dec 2026",
+    description:
+      "The foundation for the model's behavioral decision-making layer. I built the ontology and translated behavioral science research into taxonomies a machine can read.",
+    tags: ["Ontology", "JSON", "Python"],
     slug: "trubai-ontology",
     image: "/projects/trubai-ontology.webp",
     imageAlt:
       "TrubAI web app screen titled Locate the issue: an address form and analysis-area controls beside a street map of Detroit.",
-    featured: true,
-  },
-  {
-    title: "Roblox Game Development",
-    hidden: true, // TODO: remove once filled in
-    kicker: "Roblox Studio · Lua",
-    // TODO: not on resume. Describe the game(s): genre, systems you built, players/visits.
-    description:
-      "Games and prototypes built in Roblox Studio with Lua scripting. TODO: add what you built, the systems you're proudest of, and any player or visit numbers.",
-    tags: ["Lua", "Roblox Studio", "Game design"],
-    image: null, // TODO: e.g. "/projects/roblox-game.png"
-    links: [{ label: "Play", href: "#" }], // TODO: link to game page or remove
     featured: true,
   },
   {
@@ -216,10 +248,11 @@ export const projects: Project[] = [
   },
   {
     title: "Out in STEM Resource Hub",
-    kicker: "Web · Accessibility",
+    kicker: "Web · Aug 2025 – Jul 2026",
     description:
-      "A WCAG-aligned resource site for 300+ students. Its categorized navigation and banner-based routing cut the time to find key resources by 30% and raised resource page visits by 45%.",
-    tags: ["HTML", "CSS", "JavaScript", "WCAG"],
+      "A WCAG-aligned resource site I built in HTML, CSS, and JavaScript for 300+ student users. It cut the average time to find key resources by 30% and raised resource page visits by 45% in the first month.",
+    tags: [],
+    slug: "ostem-resource-hub",
     image: null,
     links: [
       { label: "Live site", href: "https://ostem-resourcehub.com/" },
@@ -227,91 +260,250 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "A2RL Autonomous Racing",
-    kicker: "Prediction Lead · Abu Dhabi",
+    title: "Global EV Research",
+    kicker: "UROP · Sep 2024 – Apr 2025",
     description:
-      "Python prediction and response logic for a mini autonomous race car. Raced on the real A2RL track in Abu Dhabi against international high school and college teams.",
-    tags: ["Python", "AWS Cloud9", "Autonomy"],
+      "A database of 100+ electric vehicle policy cases across 15+ countries. I built it as a student researcher and presented the findings at the 2025 UROP Symposium.",
+    tags: [],
     image: null,
   },
   {
     title: "SeaScope Underwater ROV",
-    kicker: "ENGR 100",
+    kicker: "ENGR 100 · Jan 2025 – Apr 2025",
     description:
-      "Designed 4 3D prototypes of an inspection ROV rated to 60 m and helped improve propulsion efficiency by 20%. The team won an Honorable Mention for the Landes Prize.",
-    tags: ["3D design", "Testing", "Tech writing"],
+      "An underwater vehicle designed for inspection to 60 m. I modeled four 3D prototypes in Onshape and wrote the team's technical reports. Propulsion efficiency improved 20%, and the project earned a Landes Prize Honorable Mention.",
+    tags: [],
     image: null,
   },
   {
-    title: "Global EV Strategies Research",
-    kicker: "UROP · 2024 – 2025",
-    description:
-      "Built a database of 100+ policy cases across 15+ countries. Found that long-term incentives beat short-term mandates for EV adoption. Presented at the 2025 UROP Symposium.",
-    tags: ["R", "Data analysis", "Research"],
+    title: "A2RL Autonomous Racing",
+    kicker: "High school · 2024",
+    description: "I wrote Python prediction logic for a mini autonomous race car. It raced in Abu Dhabi.",
+    tags: [],
     image: null,
   },
 ];
+
+export type CaseStudy = {
+  /** Page address: /projects/<slug>/. Must match a project's `slug`; title and image come from there. */
+  slug: string;
+  /** Meta description for search results and link previews. */
+  description: string;
+  facts: { label: string; value: string }[];
+  caption: string;
+  sections: {
+    heading: string;
+    paragraphs?: string[];
+    items?: { title?: string; text: string }[];
+  }[];
+};
+
+export const caseStudies: CaseStudy[] = [
+  {
+    slug: "roblox-at-um",
+    description:
+      "How I designed and launched a site for events, RSVPs, and QR-code check-in that replaced my club's Google Form.",
+    facts: [
+      { label: "Role", value: "Developer" },
+      { label: "Dates", value: "Nov 2026 – Present" },
+      { label: "Stack", value: "Next.js 16, React 19, TypeScript, Supabase, Tailwind CSS" },
+    ],
+    caption: "The home page of the live site.",
+    sections: [
+      {
+        heading: "The problem",
+        paragraphs: [
+          "Roblox at UM is the student club I cofounded at the University of Michigan. We were using a Google Form. This site replaces it and puts events, RSVPs, and attendance check-in in one place.",
+        ],
+      },
+      {
+        heading: "My role",
+        paragraphs: [
+          "I made the product, architecture, and security decisions, and I built the site with AI coding tools.",
+        ],
+      },
+      {
+        heading: "How it works",
+        items: [
+          { title: "Sign in.", text: "Members use Google sign-in, limited to U-M accounts." },
+          { title: "RSVP.", text: "They browse upcoming events and RSVP on the site." },
+          {
+            title: "Check in.",
+            text: "At the event they check in with a QR code. One database function checks the code and limits wrong attempts.",
+          },
+          {
+            title: "Stay updated.",
+            text: "The site can be installed like an app, and push notifications are opt-in.",
+          },
+        ],
+        paragraphs: [
+          "The front end is Next.js and React in TypeScript, hosted on Vercel. Supabase provides the Postgres database, Google sign-in, and realtime updates. Playwright runs the end-to-end tests, and GitHub Actions starts them on every push.",
+        ],
+      },
+      {
+        heading: "Key decisions",
+        items: [
+          {
+            title: "Access rules live in the database.",
+            text: "Every table has row-level security. Postgres itself decides which rows a person can read or change, so a mistake in a page does not skip the check.",
+          },
+          {
+            title: "The database draws raffle winners.",
+            text: "The page only animates a result that has already been picked, so the browser has no say in who wins.",
+          },
+          {
+            title: "Votes and answers are anonymous to officers.",
+            text: "Officers using the site cannot see which member gave which vote or answer.",
+          },
+        ],
+      },
+      {
+        heading: "The result",
+        paragraphs: [
+          "The site opened publicly on November 29, 2026. Check-in had a soft launch at our December 10 event, and the full launch is planned for the start of Winter 2027.",
+          "It has 350+ automated tests across the end-to-end and unit suites.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "ross-ai-agent",
+    description:
+      "How I built an n8n workflow with OpenAI agents that cut gift officers' admin and prep time by 20% at the Ross School of Business.",
+    facts: [
+      { label: "Role", value: "Development Summer Intern (D-SIP)" },
+      { label: "Dates", value: "May 2026 – Aug 2026" },
+      { label: "Stack", value: "n8n, OpenAI agents, Google Workspace" },
+    ],
+    caption: "Part of the n8n workflow. Each request goes through the switch step on the left.",
+    sections: [
+      {
+        heading: "The problem",
+        paragraphs: [
+          "Gift officers at the Ross School of Business work with donors. Their administrative and prep work includes contact reports, event briefs, donor follow-up emails, and research briefs. The workflow I built creates all four.",
+        ],
+      },
+      {
+        heading: "My role",
+        paragraphs: [
+          "I was a summer intern on the development side of the school. I turned what staff needed into technical requirements, built the workflow in n8n, and documented the approach so it can be reused.",
+        ],
+      },
+      {
+        heading: "How it works",
+        paragraphs: [
+          "A switch step reads the type of each request and sends it down one of four paths. Every path has its own OpenAI model step.",
+        ],
+        items: [
+          { title: "Research.", text: "Formats the model's answer and sends it by email." },
+          { title: "Interactions.", text: "Creates a Google Doc, updates it, and sends an email." },
+          { title: "Event brief.", text: "Follows the same steps as interactions, with its own model step." },
+          { title: "Follow-up.", text: "Passes the model's text to an email step." },
+        ],
+      },
+      {
+        heading: "Key decisions",
+        items: [
+          {
+            title: "One workflow, four separate paths.",
+            text: "The four kinds of request need different output. Each path has its own model step and its own delivery steps, so one can change without rewriting the others.",
+          },
+          {
+            title: "Results arrive in Google Docs and Gmail.",
+            text: "The workflow connects to Google Workspace, so there is no separate app to open to read a brief.",
+          },
+          {
+            title: "Measure before and after.",
+            text: "Gift officers were surveyed before they adopted the workflow and again afterward. The time savings below come from comparing the two.",
+          },
+        ],
+      },
+      {
+        heading: "The result",
+        paragraphs: [
+          "10+ gift officers used the workflow. It cut their administrative and prep time by 20%, based on those surveys.",
+          "The screenshot on this page shows only the structure of the workflow. I have left out donor names and data.",
+        ],
+      },
+    ],
+  },
+];
+
+type Role = { org: string; role: string; dates: string; text?: string };
 
 export const leadership = {
   feature: {
     org: "Roblox at UM",
     role: "Cofounder & VP of Strategy",
-    dates: "Oct 2025 – Present",
+    dates: "2025 – Present",
     description:
-      "Cofounded U-M's Roblox club with three other students, then built it into an active community of student game developers.",
+      "I cofounded Michigan's Roblox club with three other students. Some members make games, and many come for the social events. The club is independent of Roblox Corporation.",
     stats: [
-      { value: "100+", label: "members in first 3 weeks" },
-      { value: "24h", label: "Game Jam with Roblox" },
+      { value: "100+", label: "students in first 3 weeks" },
+      { value: "15+", label: "events hosted" },
       { value: "4,100+", label: "Instagram followers" },
       { value: "3×", label: "event attendance" },
     ],
     bullets: [
-      "Organized and led a 24-hour Game Jam with Roblox: 22 participants shipped 6 original prototypes, and I mentored teams on Roblox Studio, Lua, and rapid prototyping.",
-      "Hosted 15+ events and run the club's communications with Roblox.",
+      "Led a 24-hour Game Jam with Roblox: 22 participants, 6 game prototypes. I mentored teams on Roblox Studio and Lua.",
     ],
   },
   roles: [
     {
-      org: "The Detroit Promise",
+      org: "Detroit Promise",
       role: "Ambassador",
       dates: "Aug 2025 – Present",
-      text: "Guided 65+ Detroit students through FAFSA and college applications, contributing to a 28% rise in FAFSA submissions.",
+      text: "Guided 65+ Detroit students through FAFSA and college applications, helping lift FAFSA submission rates 28%.",
     },
     {
       org: "Out in STEM (oSTEM)",
       role: "Chair",
       dates: "2025 – 2026",
-      text: "Led the chapter and launched the oSTEM Resource Hub to connect students with opportunities across campus.",
+      text: "Led the chapter and launched its Resource Hub.",
     },
     {
-      org: "GEAR UP",
-      role: "Guide",
+      org: "Cass Community Social Services",
+      role: "Community-Based Intern (Ginsberg Center CBI Fellow)",
+      dates: "Sep 2026 – Present",
+      text: "Deduplicate the donor database so each household gets one thank-you letter.",
+    },
+    {
+      org: "Center for Educational Outreach",
+      role: "GEAR UP Guide",
       dates: "Oct 2025 – Present",
-      text: "Lead college-readiness, interview, and resume sessions at Metro Detroit high schools.",
+      text: "Coach high school seniors on college applications and first-year scholars on the move to college.",
+    },
+  ] as Role[],
+  /** Shown behind a "more roles" toggle. */
+  moreRoles: [
+    {
+      org: "SHPE-UM",
+      role: "Member and MentorSHPE Mentor",
+      dates: "Sep 2025 – Present",
     },
     {
       org: "OAMI",
       role: "Detroit Promise Leader",
       dates: "Jan 2026 – Present",
-      text: "Plan, host, and emcee events for Detroit Promise students, and design the event graphics.",
+      text: "Plan, host, and emcee events for Detroit Promise students.",
     },
     {
       org: "North Quad Hall Council",
       role: "President",
       dates: "2025 – 2026",
-      text: "Ran resident events and secured extra funding for the end-of-year celebration.",
+      text: "Ran resident events.",
     },
     {
-      org: "Global Scholars · Inkululeko",
+      org: "Global Scholars Program",
       role: "Scholar & Volunteer",
       dates: "2025 – 2026",
-      text: "Wrote the South African NGO's annual report and raised $500+ through outreach and grants.",
+      text: "Wrote the annual report for Inkululeko, a South African NGO.",
     },
-  ],
-  mentorship: ["MentorSHPE (SHPE)", "CoE Peer Mentor", "MRADS First-Gen Affinity Leader", "NAB Tech Apprentice"],
+  ] as Role[],
+  mentorship: ["CoE Peer Mentor", "MRADS First-Gen Affinity Leader", "NAB Tech Apprentice"],
 };
 
 export const contact = {
   heading: "Let's build something.",
-  text: "I'm looking for software engineering internships. If you're working on AI, accessibility, or developer tools, I'd love to talk.",
+  text: "I'm looking for a Summer 2027 software engineering internship. I'm also interested in games and developer tools.",
 };

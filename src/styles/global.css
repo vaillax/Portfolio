@@ -111,7 +111,7 @@ ul {
 }
 
 section.section {
-  padding: clamp(3rem, 6vw, 4.5rem) 0;
+  padding: clamp(1.75rem, 6vw, 4.5rem) 0;
 }
 
 .mono {

@@ -1,5 +1,5 @@
 ---
-import { profile, links } from "../data/site";
+import { profile, links, results } from "../data/site";
 import Icon from "./Icon.astro";
 ---
 
@@ -7,6 +7,8 @@ import Icon from "./Icon.astro";
   <div class="container">
     <h1>{profile.name}</h1>
 
+    <div class="cols">
+    <div>
     <p class="tagline">{profile.tagline}</p>
     <p class="sub">{profile.subtitle}</p>
 
@@ -30,26 +32,42 @@ import Icon from "./Icon.astro";
       <li>{profile.location}</li>
       <li>U-M · Class of {profile.graduation.split(" ")[1]}</li>
     </ul>
+    </div>
+
+    <!-- Desktop only: phones reach the same numbers in the project cards just below. -->
+    <ul class="card results" aria-label="Results">
+      {results.map((r) => (
+        <li>
+          <a href={r.href}>
+            <span class="v">{r.value}</span>
+            <span class="t">{r.text}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    </div>
   </div>
 </section>
 
 <style>
   /* Sized to its content (not the full viewport) so the next section shows on the first screen. */
   .hero {
-    padding: clamp(7.5rem, 16vw, 10rem) 0 clamp(3rem, 6vw, 4.5rem);
+    padding: clamp(6rem, 14vw, 9rem) 0 clamp(2rem, 6vw, 4rem);
   }
   h1 {
     font-size: clamp(2.6rem, 9vw, 5.5rem);
     font-weight: 700;
     letter-spacing: -0.045em;
-    line-height: 1;
+    /* The gradient only paints inside this box, so leave room for the tail of the "g". */
+    line-height: 1.05;
+    padding-bottom: 0.16em;
     background: linear-gradient(180deg, #fff 30%, #a9aebb);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .tagline {
-    margin-top: 1.5rem;
+    margin-top: 0.85rem;
     font-size: clamp(1.2rem, 2.8vw, 1.6rem);
     font-weight: 500;
     letter-spacing: -0.015em;
@@ -61,6 +79,46 @@ import Icon from "./Icon.astro";
     max-width: 56ch;
     color: var(--text-dim);
     font-size: 1.02rem;
+  }
+  .results {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 21rem;
+      gap: 3.5rem;
+      align-items: center;
+    }
+    .results {
+      display: block;
+      padding: 0.35rem 1.25rem;
+    }
+  }
+  .results li + li {
+    border-top: 1px solid var(--border);
+  }
+  .results a {
+    display: grid;
+    grid-template-columns: 5rem 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.95rem 0;
+  }
+  .results .v {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--maize);
+  }
+  .results .t {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--text-dim);
+    transition: color 0.2s;
+  }
+  .results a:hover .t {
+    color: var(--text);
   }
   .actions {
     display: flex;
@@ -104,6 +162,10 @@ import Icon from "./Icon.astro";
     .actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      margin-top: 1.75rem;
+    }
+    .meta {
+      margin-top: 1.5rem;
     }
     .actions .btn {
       justify-content: center;

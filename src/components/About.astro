@@ -15,9 +15,7 @@ import SectionHeader from "./SectionHeader.astro";
           {about.skills.map((g) => (
             <div class="group">
               <p class="mono label">{g.group.toLowerCase()}</p>
-              <div class="tags">
-                {g.items.map((t) => <span class="tag">{t}</span>)}
-              </div>
+              <p class="items">{g.items.join(", ")}</p>
             </div>
           ))}
         </div>
@@ -29,9 +27,7 @@ import SectionHeader from "./SectionHeader.astro";
           <h3>{about.education.school}</h3>
           <p class="deg">{about.education.degree}</p>
           <p class="mono dates">{about.education.dates}</p>
-          <ul class="course mono">
-            {about.education.coursework.map((c) => <li>{c}</li>)}
-          </ul>
+          <p class="course">{about.education.coursework.join(", ")}</p>
         </div>
       </aside>
     </div>
@@ -53,8 +49,12 @@ import SectionHeader from "./SectionHeader.astro";
     color: var(--text);
     font-size: 1.05rem;
   }
+  .items {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+  }
   .skills {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
   .card {
     padding: 1.4rem;
@@ -62,7 +62,7 @@ import SectionHeader from "./SectionHeader.astro";
   .label {
     font-size: 0.75rem;
     color: var(--text-faint);
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.3rem;
   }
   .edu h3 {
     font-size: 1.02rem;
@@ -81,19 +81,18 @@ import SectionHeader from "./SectionHeader.astro";
     margin-top: 1rem;
     padding-top: 1rem;
     border-top: 1px dashed var(--border-strong);
-    font-size: 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
     color: var(--text-dim);
-    display: grid;
-    gap: 0.3rem;
   }
   .group + .group {
     margin-top: 1.15rem;
   }
   .honors {
-    margin-top: clamp(2.5rem, 6vw, 3.5rem);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem 2rem;
+    margin-top: 1.75rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 0.4rem 2rem;
     font-size: 0.88rem;
     color: var(--text-dim);
   }
@@ -109,6 +108,7 @@ import SectionHeader from "./SectionHeader.astro";
   @media (max-width: 860px) {
     .grid {
       grid-template-columns: 1fr;
+      gap: 1.5rem;
     }
   }
 </style>

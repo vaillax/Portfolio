@@ -8,7 +8,11 @@ const setOpen = (open) => {
 };
 btn.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
 nav.querySelectorAll("#menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
-window.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+window.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !nav.classList.contains("open")) return;
+  setOpen(false);
+  btn.focus(); // the focused link is hidden now, so hand focus back to the button
+});
 
 const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 12);
 onScroll();

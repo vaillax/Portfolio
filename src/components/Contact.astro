@@ -22,13 +22,6 @@ import Icon from "./Icon.astro";
   </div>
 </section>
 
-<footer class="footer">
-  <div class="container mono">
-    <span>© {new Date().getFullYear()} {profile.name}</span>
-    <span>Built with Astro · Ann Arbor, MI</span>
-  </div>
-</footer>
-
 <style>
   .wrap {
     max-width: 640px;
@@ -41,7 +34,7 @@ import Icon from "./Icon.astro";
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1.75rem;
+    margin-top: 1.25rem;
     font-size: clamp(1.05rem, 3.5vw, 1.5rem);
     color: var(--maize);
     border-bottom: 1px solid rgba(255, 203, 5, 0.3);
@@ -65,18 +58,17 @@ import Icon from "./Icon.astro";
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
-  .footer {
-    border-top: 1px solid var(--border);
-    padding: 1.75rem 0;
-  }
-  .footer .container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--text-faint);
+  @media (max-width: 480px) {
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 0.5rem;
+    }
+    .row .btn {
+      justify-content: center;
+      padding-inline: 0.6rem;
+    }
   }
 </style>

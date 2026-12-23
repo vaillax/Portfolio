@@ -8,10 +8,10 @@ Astro static site. Dark theme, maize & blue accents, near-zero JS.
 - `npm run preview` — serve the built site
 
 ## Editing content
-**All text lives in `src/data/site.ts`.** Search it for `TODO` to find placeholders:
-- `links.email` / `links.linkedin` — pre-filled from resume, confirm
-- Roblox Game Dev + JARVIS project descriptions and links
-- `image:` fields on projects — drop files in `public/projects/` and set e.g. `"/projects/jarvis.png"` (16:9 looks best)
+**All text lives in `src/data/site.ts`.** Search it for `TODO` to find placeholders (only the hidden JARVIS project has any).
+- Project images: put a 1200×675 `.webp` in `public/projects/` with a 640px copy named `<name>-640.webp`, then set `image: "/projects/<name>.webp"`
+- Case study pages: add an entry to `caseStudies` and set `caseStudy` on the matching project. The page and sitemap entry are generated.
+- Hero numbers (`results`) repeat numbers from the projects, so change both
 
 Other:
 - Resume: replace `public/resume.pdf`

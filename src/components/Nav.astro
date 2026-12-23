@@ -4,7 +4,7 @@ import { nav, profile } from "../data/site";
 
 <header class="nav" id="nav">
   <div class="container inner">
-    <a href="#top" class="logo mono" aria-label="Back to top">
+    <a href="/#top" class="logo mono" aria-label={`~/${profile.handle}, home`}>
       <span class="prompt">~/</span>{profile.handle}<span class="caret">_</span>
     </a>
 
@@ -98,6 +98,10 @@ import { nav, profile } from "../data/site";
   }
   .toggle {
     display: none;
+  }
+  /* The menu button needs JavaScript. The page itself scrolls through every section without it. */
+  :global(.no-js) .toggle {
+    visibility: hidden;
   }
   /* backdrop-filter creates a containing block, which would trap the fixed mobile menu */
   .nav.open {

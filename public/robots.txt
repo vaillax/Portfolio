@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alexvillagomez.vercel.app/sitemap.xml

@@ -1,0 +1,25 @@
+---
+import { profile } from "../data/site";
+---
+
+<footer class="footer">
+  <div class="container mono">
+    <span>© {new Date().getFullYear()} {profile.name}</span>
+    <span>Built with Astro · Ann Arbor, MI</span>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 1.25rem 0;
+  }
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+</style>
