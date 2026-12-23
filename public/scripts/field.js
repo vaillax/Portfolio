@@ -6,6 +6,8 @@ const cursor = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const phone = window.matchMedia("(max-width: 760px)").matches;
 const TAU = Math.PI * 2;
 const STILL = 6; // the moment shown in the still frame
+const TONES = ["#f4f8ff", "#a9c4f5"]; // bright and soft particles, unless a form sets its own
+const MAIZE = "#ffcb05";
 
 // Seeded, so a form looks the same on every visit.
 function random(seed) {
@@ -160,34 +162,110 @@ const forms = {
     },
   },
 
-  // Shattered Reach: a crystal coming apart.
+  // Shattered Reach: a crystal frozen mid-shatter. A bright core, chunky detached shards around it, faint streaks.
   shards: {
     count: 5200,
-    turn: 0.08,
-    tilt: 0.35,
+    sway: 0.12,
+    tilt: 0.06,
+    tones: ["#dcf3ff", "#6fc3f7"],
+    warm: 12, // the first few particles are maize sparks
+    flare: [-0.2, 0.36], // height and size of the glow at the core
     build(n, rnd, add) {
-      const g = 1.618;
-      const v = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]];
-      const faces = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]].map((f) => {
-        const c = [0, 1, 2].map((k) => (v[f[0]][k] + v[f[1]][k] + v[f[2]][k]) / 3);
-        return { f, c, push: 0.04 + rnd() ** 2 * 0.6, phase: rnd() * TAU };
+      const core = this.flare[0]; // a little high, so the screenshot does not cover it
+      const jitter = (s) => (rnd() + rnd() - 1) * s;
+      // Outlines run from the end near the core (0) to the outer end (1), then half-widths across. Facets are lines inside.
+      const cuts = [
+        { edge: [[0, -0.1], [0.22, -0.46], [0.7, -0.5], [1, -0.12], [0.86, 0.34], [0.3, 0.5]], facets: [[[0, -0.1], [0.45, 0.04], [1, -0.12]], [[0.45, 0.04], [0.3, 0.5]]] },
+        { edge: [[0, 0.12], [0.3, -0.5], [0.84, -0.36], [1, 0.1], [0.5, 0.5]], facets: [[[0, 0.12], [0.5, -0.04], [1, 0.1]], [[0.5, -0.04], [0.84, -0.36]]] },
+        { edge: [[0, -0.25], [0.55, -0.5], [1, 0.05], [0.62, 0.5], [0.08, 0.3]], facets: [[[0, -0.25], [0.58, 0.05], [1, 0.05]]] },
+        { edge: [[0, -0.2], [0.6, -0.5], [1, 0.2], [0.3, 0.5]], facets: [[[0, -0.2], [1, 0.2]]] },
+      ];
+      // [x and y of its middle, from the core; length; width; cut]. Each one points away from the core.
+      const shards = [
+        [-0.7, -0.43, 0.58, 0.31, 0], [0.64, -0.48, 0.52, 0.29, 1], [0.77, 0.33, 0.56, 0.29, 2], [-0.68, 0.34, 0.52, 0.28, 1],
+        [-0.05, -0.49, 0.36, 0.2, 2], [0.45, -0.04, 0.3, 0.15, 3], [-0.46, -0.02, 0.3, 0.15, 0], [0.04, 0.38, 0.3, 0.18, 1],
+        [-1.06, -0.1, 0.1, 0.06, 3], [1.06, -0.14, 0.12, 0.07, 3], [-0.34, -0.74, 0.09, 0.06, 3], [0.24, -0.72, 0.1, 0.06, 3], [0.38, 0.42, 0.08, 0.05, 3],
+      ].map(([x, y, long, wide, cut]) => {
+        const line = (pts) => pts.slice(1).map((q, k) => [pts[k], q].map(([u, v]) => [(u - 0.5) * long, v * wide]));
+        const { edge, facets } = cuts[cut];
+        const small = long < 0.2;
+        return {
+          a: Math.atan2(y, x), mid: Math.hypot(x, y), small, long, wide,
+          depth: (rnd() - 0.5) * 0.3,
+          roll: (rnd() - 0.5) * 0.5,
+          phase: rnd() * TAU,
+          edges: line([...edge, edge[0]]),
+          facets: small ? [] : facets.flatMap(line),
+        };
       });
+      // Picks at random, weighted, so lines and faces are equally dense on every shard.
+      const picker = (list, weight) => {
+        let sum = 0;
+        const ends = list.map((l) => (sum += weight(l)));
+        return () => {
+          const at = rnd() * sum;
+          return list[ends.findIndex((e) => e >= at)];
+        };
+      };
+      const lines = (kind) => picker(shards.flatMap((s) => s[kind].map(([p, q]) => ({ s, p, q }))), ({ p, q }) => Math.hypot(q[0] - p[0], q[1] - p[1]));
+      const outline = lines("edges");
+      const facet = lines("facets");
+      const face = picker(shards, (s) => s.long * s.wide);
+      const within = (s, u, v) => s.edges.reduce((odd, [p, q]) => (p[1] > v !== q[1] > v && u < ((q[0] - p[0]) * (v - p[1])) / (q[1] - p[1]) + p[0] ? !odd : odd), false);
+      const streaks = Array.from({ length: 30 }, (_, k) => {
+        const from = 0.16 + rnd() * 0.45;
+        return { a: ((k + rnd() * 0.8) / 30) * TAU, from, long: 0.3 + rnd() * 0.65, z: (rnd() - 0.5) * 0.3 };
+      });
+      const parts = [];
       for (let i = 0; i < n; i++) {
-        const { f, c, push, phase } = faces[i % 20];
-        let a = rnd();
-        let b = rnd();
-        if (a + b > 1) (a = 1 - a), (b = 1 - b);
-        const edge = rnd() < 0.62;
-        if (edge) {
-          b = 0;
-          const side = Math.floor(rnd() * 3);
-          if (side === 1) (b = a), (a = 0);
-          if (side === 2) b = 1 - a;
+        const kind = i / n;
+        if (i < this.warm) {
+          const a = rnd() * TAU;
+          const r = 0.1 + rnd() * 0.22;
+          add(Math.cos(a) * r, core + Math.sin(a) * r, 0, 1, Math.cos(a) * 0.02, Math.sin(a) * 0.02, 0, rnd() * TAU);
+        } else if (kind < 0.07) {
+          const a = rnd() * TAU;
+          const r = rnd() ** 2 * 0.1;
+          add(Math.cos(a) * r, core + Math.sin(a) * r, jitter(0.04), 1, 0.004, 0.004, 0, rnd() * TAU);
+        } else if (kind < 0.19) {
+          const { a, from, long, z } = streaks[i % streaks.length];
+          const u = rnd();
+          const r = from + u * long;
+          add(Math.cos(a) * r, core + Math.sin(a) * r, z * r, 0.55 * (1 - u * 0.75), Math.cos(a) * 0.015, Math.sin(a) * 0.015, 0, a * 5);
+        } else if (kind < 0.5) {
+          const s = face();
+          let u, v;
+          do {
+            u = (rnd() - 0.5) * s.long;
+            v = (rnd() - 0.5) * s.wide;
+          } while (!within(s, u, v));
+          parts[i] = [s, u, v];
+          add(0, 0, 0, v < 0 ? 0.84 : 0.48, 0, 0, 0, 0); // one side catches more light
+        } else {
+          const inside = kind < 0.59;
+          const { s, p, q } = inside ? facet() : outline();
+          const u = rnd();
+          parts[i] = [s, p[0] + (q[0] - p[0]) * u + jitter(0.006), p[1] + (q[1] - p[1]) * u + jitter(0.006)];
+          add(0, 0, 0, inside ? 0.6 : 0.95, 0, 0, 0, 0);
         }
-        const w = [1 - a - b, a, b];
-        const p = [0, 1, 2].map((k) => (v[f[0]][k] * w[0] + v[f[1]][k] * w[1] + v[f[2]][k] * w[2] + c[k] * push) * 0.4 + (rnd() - 0.5) * 0.012);
-        add(p[0], p[1], p[2], edge ? 0.95 : 0.3, c[0] * 0.03, c[1] * 0.03, c[2] * 0.03, phase);
       }
+      // Each shard moves as one piece: it eases outward, turns a little and rolls about its length.
+      return (i, t, out) => {
+        const part = parts[i];
+        if (!part) return;
+        const [s, u, v] = part;
+        if (s.at !== t) {
+          s.at = t;
+          const turn = s.a + Math.sin(t * 0.17 + s.phase) * (s.small ? 0.3 : 0.08);
+          const roll = s.roll + Math.sin(t * 0.21 + s.phase * 2) * 0.2;
+          const r = s.mid + 0.025 * Math.sin(t * 0.23 + s.phase);
+          s.now = [Math.cos(s.a) * r, core + Math.sin(s.a) * r, s.depth * r, Math.cos(turn), Math.sin(turn), Math.cos(roll), Math.sin(roll)];
+        }
+        const [x, y, z, c, d, flat, lift] = s.now;
+        out[0] = x + c * u - d * v * flat;
+        out[1] = y + d * u + c * v * flat;
+        out[2] = z + v * lift;
+      };
     },
   },
 };
@@ -295,6 +373,7 @@ class Field {
     if (!this.w) return;
     this.time = t;
     const { ctx, w, h, cx, cy, size, form, points, move, lean } = this;
+    const { tones: [bright, soft] = TONES, warm = 0, flare } = form;
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     ctx.clearRect(0, 0, w, h);
@@ -303,6 +382,11 @@ class Field {
     // Keep the fog inside the canvas so its edge never shows.
     const fog = Math.min(size * 1.7, Math.max(size, Math.min(cx, cy, w - cx, h - cy)));
     ctx.drawImage(glow, cx - fog, cy - fog, fog * 2, fog * 2);
+    if (flare) {
+      const r = flare[1] * size;
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(glow, cx - r, cy + flare[0] * size - r, r * 2, r * 2);
+    }
 
     const ry = (form.yaw || 0) + (form.turn ? t * form.turn : Math.sin(t * 0.2) * form.sway) + lean[0] * 0.16;
     const rx = form.tilt + lean[1] * 0.1;
@@ -338,9 +422,9 @@ class Field {
       const edge = Math.min(px, w - px, py, h - py) / 70;
       if (edge <= 0) continue;
       const alpha = p[3] * Math.min(1, edge) * Math.max(0.14, Math.min(1, 0.72 - z * 0.5));
-      const s = (0.75 + p[8] * p[8] * 1.35) * depth;
+      const s = (i < warm ? 2.2 : 0.75 + p[8] * p[8] * 1.35) * depth;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = p[8] > 0.45 ? "#f4f8ff" : "#a9c4f5";
+      ctx.fillStyle = i < warm ? MAIZE : p[8] > 0.45 ? bright : soft;
       ctx.fillRect(px, py, s, s);
       if (solid && alpha > 0.35 && i % 9 === 0) {
         ctx.globalAlpha = alpha * 0.3;
