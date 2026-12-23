@@ -1,114 +1,97 @@
 ---
 import { about } from "../data/site";
 import SectionHeader from "./SectionHeader.astro";
+
+const ed = about.education;
 ---
 
 <section class="section" id="about">
   <div class="container">
     <SectionHeader label="about" title="About me" />
 
-    <div class="grid">
-      <div class="bio">
-        {about.paragraphs.map((p) => <p class="reveal">{p}</p>)}
+    {about.paragraphs.map((p) => <p class="bio reveal">{p}</p>)}
 
-        <div class="skills reveal">
-          {about.skills.map((g) => (
-            <div class="group">
-              <p class="mono label">{g.group.toLowerCase()}</p>
-              <p class="items">{g.items.join(", ")}</p>
-            </div>
-          ))}
+    <div class="rows reveal">
+      {about.skills.map((g) => (
+        <div class="row">
+          <h3 class="label">{g.group}:</h3>
+          <ul class="mono list">{g.items.map((i) => <li>{i}</li>)}</ul>
+        </div>
+      ))}
+      <div class="row">
+        <h3 class="label">Education:</h3>
+        <div>
+          <p class="school">{ed.school}</p>
+          <p class="dim">{ed.degree}</p>
+          <p class="label">{ed.dates}</p>
+          <p class="dim course">{ed.coursework.join(", ")}</p>
         </div>
       </div>
-
-      <aside class="side">
-        <div class="card edu reveal">
-          <p class="mono label">education</p>
-          <h3>{about.education.school}</h3>
-          <p class="deg">{about.education.degree}</p>
-          <p class="mono dates">{about.education.dates}</p>
-          <p class="course">{about.education.coursework.join(", ")}</p>
-        </div>
-      </aside>
+      <div class="row">
+        <h3 class="label">Awards:</h3>
+        <ul class="dim awards">{about.honors.map((h) => <li>{h}</li>)}</ul>
+      </div>
     </div>
-
-    <ul class="honors reveal">
-      {about.honors.map((h) => <li><span class="star" aria-hidden="true">✦</span>{h}</li>)}
-    </ul>
   </div>
 </section>
 
 <style>
-  .grid {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-    gap: clamp(2rem, 5vw, 4rem);
-    align-items: start;
-  }
-  .bio > p {
+  .bio {
+    max-width: 46ch;
+    font-size: clamp(1.15rem, 2.1vw, 1.6rem);
+    font-weight: 350;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
     color: var(--text);
-    font-size: 1.05rem;
   }
-  .items {
-    font-size: 0.95rem;
-    color: var(--text-dim);
+  .rows {
+    margin-top: clamp(1.5rem, 4vw, 3.25rem);
+    border-top: 1px solid var(--line);
   }
-  .skills {
-    margin-top: 1.5rem;
+  .row {
+    display: grid;
+    gap: 0.35rem 2.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
   }
-  .card {
-    padding: 1.4rem;
+  h3.label {
+    font-weight: 400;
+    font-stretch: 100%;
   }
-  .label {
-    font-size: 0.75rem;
-    color: var(--text-faint);
-    margin-bottom: 0.3rem;
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.4rem;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
-  .edu h3 {
-    font-size: 1.02rem;
+  .school {
+    font-size: 1rem;
   }
-  .deg {
-    color: var(--text-dim);
-    font-size: 0.95rem;
-    margin-top: 0.2rem;
-  }
-  .dates {
-    color: var(--maize);
-    font-size: 0.78rem;
-    margin-top: 0.35rem;
-  }
-  .course {
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 1px dashed var(--border-strong);
-    font-size: 0.85rem;
+  .dim {
+    font-size: 0.92rem;
     line-height: 1.55;
     color: var(--text-dim);
   }
-  .group + .group {
-    margin-top: 1.15rem;
+  p.label + .dim {
+    margin-top: 0.6rem;
   }
-  .honors {
-    margin-top: 1.75rem;
+  .course {
+    max-width: 70ch;
+  }
+  .awards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-    gap: 0.4rem 2rem;
-    font-size: 0.88rem;
-    color: var(--text-dim);
+    gap: 0.35rem;
   }
-  .honors li {
-    display: flex;
-    gap: 0.6rem;
-  }
-  .star {
-    color: var(--maize);
-    font-size: 0.75rem;
-    line-height: 1.9;
-  }
-  @media (max-width: 860px) {
-    .grid {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+  @media (min-width: 700px) {
+    .list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    }
+    .row {
+      grid-template-columns: 10.5rem 1fr;
+      padding: 1.5rem 0;
     }
   }
 </style>

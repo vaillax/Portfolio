@@ -7,20 +7,22 @@ import SectionHeader from "./SectionHeader.astro";
   <div class="container">
     <SectionHeader label="experience" title="Where I've worked" />
 
-    <ol class="timeline">
+    <ol>
       {experience.map((job) => (
-        <li class:list={["item reveal", { hl: job.highlight }]}>
-          <div class="when mono">
+        <li class="item reveal">
+          <div class="label when">
             <span>{job.dates}</span>
-            <span class="loc">{job.location}</span>
+            <span>{job.location}</span>
           </div>
-          <div class="body">
+          <div>
             <h3>{job.company}</h3>
             <p class="role">{job.role}</p>
-            <ul class="bullets">
-              {job.bullets.map((b) => <li>{b}</li>)}
-            </ul>
-            {job.more && <a class="mono see" href={job.more.href}>{job.more.label} →</a>}
+          </div>
+          <div class="body">
+            {job.bullets.length > 1 ? <ul>{job.bullets.map((b) => <li>{b}</li>)}</ul> : <p>{job.bullets[0]}</p>}
+            {job.more && (
+              <a class="link" href={job.more.href}><span aria-hidden="true">→</span> {job.more.label}</a>
+            )}
           </div>
         </li>
       ))}
@@ -29,124 +31,49 @@ import SectionHeader from "./SectionHeader.astro";
 </section>
 
 <style>
-  .timeline {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    position: relative;
+  ol {
+    border-top: 1px solid var(--line);
   }
   .item {
     display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 2rem;
-    position: relative;
-    padding: 0 0 2rem;
-  }
-  .item:last-child {
-    padding-bottom: 0;
-  }
-  /* rail */
-  .body {
-    position: relative;
-    padding-left: 2rem;
-    border-left: 1px solid var(--border);
-  }
-  .item:last-child .body {
-    border-left-color: transparent;
-    background: linear-gradient(var(--border), transparent) left top / 1px 100% no-repeat;
-  }
-  .body::before {
-    content: "";
-    position: absolute;
-    left: -5px;
-    top: 0.45rem;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 1.5px solid var(--text-faint);
-  }
-  .hl .body::before {
-    border-color: var(--maize);
-    background: var(--maize);
-    box-shadow: 0 0 0 4px var(--maize-soft);
+    gap: 0.3rem 2.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
   }
   .when {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    padding-top: 0.2rem;
     display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-  }
-  .loc {
-    color: var(--text-faint);
+    flex-wrap: wrap;
+    gap: 0 1rem;
   }
   h3 {
-    font-size: 1.15rem;
-  }
-  .see {
-    display: inline-block;
-    margin-top: 0.9rem;
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    border-bottom: 1px solid var(--border-strong);
-    transition:
-      color 0.2s,
-      border-color 0.2s;
-  }
-  .see:hover {
-    color: var(--maize);
-    border-color: var(--maize);
+    font-size: 1.2rem;
   }
   .role {
-    color: var(--blue);
+    margin-top: 0.15rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .body {
     font-size: 0.95rem;
-    margin-top: 0.2rem;
-  }
-  .bullets {
-    margin: 0.6rem 0 0;
-    display: grid;
-    gap: 0.35rem;
-  }
-  .bullets li {
-    position: relative;
-    padding-left: 1.1rem;
+    line-height: 1.55;
     color: var(--text-dim);
-    font-size: 0.95rem;
-    line-height: 1.58;
   }
-  .bullets li::before {
-    content: "▹";
-    position: absolute;
-    left: 0;
-    color: var(--maize);
+  ul {
+    display: grid;
+    gap: 0.4rem;
   }
-  @media (max-width: 720px) {
+  .link {
+    margin: 0.2rem 0 -0.3rem;
+  }
+  @media (min-width: 900px) {
     .item {
-      grid-template-columns: 1fr;
-      gap: 0.3rem;
-      padding-bottom: 1.25rem;
-      padding-left: 1.25rem;
-      border-left: 1px solid var(--border);
-    }
-    .item.hl {
-      border-left-color: var(--maize);
+      grid-template-columns: 10.5rem minmax(0, 0.8fr) minmax(0, 1fr);
+      padding: 1.75rem 0;
     }
     .when {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 0.25rem 0.75rem;
-      padding: 0;
-    }
-    .body,
-    .item:last-child .body {
-      padding-left: 0;
-      border-left: 0;
-      background: none;
-    }
-    .body::before {
-      display: none;
+      flex-direction: column;
+      padding-top: 0.25rem;
     }
   }
 </style>

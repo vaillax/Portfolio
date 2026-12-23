@@ -1,6 +1,8 @@
 ---
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/archivo/wdth.css";
+import displayFont from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import "../styles/global.css";
 import { profile } from "../data/site";
 
@@ -24,9 +26,10 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#08090c" />
+    <meta name="theme-color" content="#07090d" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -45,6 +48,7 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <slot />
 
     <script is:inline type="module" src="/scripts/reveal.js"></script>
+    <script is:inline type="module" src="/scripts/field.js"></script>
 
     <style>
       .skip {
@@ -55,7 +59,7 @@ const ogImage = new URL("/og.png", Astro.site).href;
         padding: 0.5rem 0.9rem;
         background: var(--maize);
         color: #000;
-        border-radius: 6px;
+        border-radius: 2px;
         font-family: var(--font-mono);
         font-size: 0.85rem;
       }

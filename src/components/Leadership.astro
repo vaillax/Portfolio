@@ -10,163 +10,122 @@ const f = leadership.feature;
   <div class="container">
     <SectionHeader label="leadership" title="Leadership & community" />
 
-    <article class="card glow feature reveal">
-      <div class="head">
-        <div>
-          <p class="mono kicker">{f.dates}</p>
-          <h3>{f.org}</h3>
-          <p class="role">{f.role}</p>
-        </div>
+    <article class="feature reveal">
+      <div>
+        <p class="label">{f.dates}</p>
+        <h3 class="display">{f.org}</h3>
+        <p>{f.role}</p>
       </div>
-      <p class="desc">{f.description}</p>
-      <ul class="stats">
-        {f.stats.map((s) => (
-          <li>
-            <span class="v">{s.value}</span>
-            <span class="l mono">{s.label}</span>
-          </li>
-        ))}
-      </ul>
-      <ul class="bullets">
-        {f.bullets.map((b) => <li>{b}</li>)}
-      </ul>
+      <div class="dim">
+        <p>{f.description}</p>
+        {f.bullets.map((b) => <p>{b}</p>)}
+      </div>
     </article>
+    <ul class="stats reveal">
+      {f.stats.map((s) => (
+        <li>
+          <span class="display v">{s.value.replace("×", "")}{s.value.endsWith("×") && <span class="times">×</span>}</span>
+          <span class="label">{s.label}</span>
+        </li>
+      ))}
+    </ul>
 
     <div class="roles">
       {leadership.roles.map((r) => <RoleRow {...r} />)}
     </div>
 
-    <details class="reveal">
-      <summary class="mono">{leadership.moreRoles.length} more roles and mentorship</summary>
+    <details>
+      <summary class="label">{leadership.moreRoles.length} more roles and mentorship</summary>
       <div class="roles">
         {leadership.moreRoles.map((r) => <RoleRow {...r} />)}
       </div>
-      <p class="mentor"><strong>Mentorship:</strong> {leadership.mentorship.join(", ")}</p>
+      <p class="dim mentor"><strong>Mentorship:</strong> {leadership.mentorship.join(", ")}</p>
     </details>
   </div>
 </section>
 
 <style>
   .feature {
-    padding: clamp(1.5rem, 4vw, 2.5rem);
-    overflow: hidden;
-    background:
-      radial-gradient(700px 300px at 100% 0%, rgba(0, 39, 76, 0.7), transparent 70%),
-      var(--bg-card);
-    border-color: var(--border-strong);
+    display: grid;
+    gap: 1rem 2.5rem;
+    padding: clamp(1.1rem, 3vw, 2rem) 0;
+    border-top: 1px solid var(--line);
   }
-  .kicker {
-    font-size: 0.75rem;
-    color: var(--text-faint);
-    margin-bottom: 0.4rem;
+  h3.display {
+    margin: 0.35rem 0 0.4rem;
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
   }
-  .feature h3 {
-    font-size: clamp(1.5rem, 4vw, 2rem);
-  }
-  .role {
-    color: var(--maize);
-    margin-top: 0.3rem;
-    font-weight: 500;
-  }
-  .desc {
-    color: var(--text-dim);
-    margin-top: 1rem;
+  .dim {
+    display: grid;
+    gap: 0.75rem;
     max-width: 62ch;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text-dim);
   }
   .stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    margin: 1.25rem 0;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
+    grid-template-columns: repeat(2, 1fr);
+    border-block: 1px solid var(--line);
   }
   .stats li {
-    background: rgba(8, 9, 12, 0.6);
-    padding: 0.8rem 1rem;
+    padding: 0.7rem 0;
+  }
+  .stats .label {
+    display: block;
+    margin-top: 0.3rem;
+    padding-right: 0.75rem;
   }
   .v {
-    display: block;
-    font-size: clamp(1.4rem, 3.5vw, 1.9rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    letter-spacing: -0.04em;
   }
-  .l {
-    display: block;
-    font-size: 0.75rem;
-    color: var(--text-faint);
-    margin-top: 0.2rem;
-  }
-  .bullets {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .bullets li {
-    position: relative;
-    padding-left: 1.1rem;
-    color: var(--text-dim);
-    font-size: 0.95rem;
-  }
-  .bullets li::before {
-    content: "▹";
-    position: absolute;
-    left: 0;
-    color: var(--maize);
+  /* Archivo's multiplication sign does not follow the thin weight. */
+  .times {
+    font-family: var(--font-sans);
   }
   .roles {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
     column-gap: 2.5rem;
-    margin-top: 1rem;
-  }
-  details {
-    margin-top: 1.25rem;
   }
   summary {
     display: inline-block;
-    padding: 0.5rem 0;
-    font-size: 0.82rem;
-    color: var(--text-dim);
+    margin-top: 0.75rem;
+    padding: 0.8rem 0;
+    color: var(--blue);
     cursor: pointer;
     transition: color 0.2s;
   }
   summary::before {
     content: "+ ";
-    color: var(--maize);
   }
   details[open] summary::before {
     content: "− ";
   }
+  summary::-webkit-details-marker {
+    display: none;
+  }
   summary:hover {
     color: var(--maize);
   }
-  details .roles {
-    margin-top: 0;
-  }
   .mentor {
+    display: block;
     margin-top: 1rem;
-    font-size: 0.88rem;
-    color: var(--text-dim);
   }
   .mentor strong {
     color: var(--text);
-    font-weight: 600;
+    font-weight: 500;
   }
-  @media (max-width: 640px) {
+  @media (min-width: 700px) {
+    .feature,
     .roles {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .stats {
-      grid-template-columns: repeat(2, 1fr);
-      margin: 1rem 0;
-    }
-    .feature {
-      padding: 1.1rem;
+      grid-template-columns: repeat(4, 1fr);
     }
     .stats li {
-      padding: 0.6rem 0.8rem;
+      padding: 1.6rem 0;
     }
   }
 </style>

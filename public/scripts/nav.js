@@ -14,6 +14,34 @@ window.addEventListener("keydown", (e) => {
   btn.focus(); // the focused link is hidden now, so hand focus back to the button
 });
 
-const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 12);
-onScroll();
-window.addEventListener("scroll", onScroll, { passive: true });
+// Mark the project on screen in the index (home page only; case studies mark theirs in the HTML).
+const indexLinks = [...document.querySelectorAll(".index a[data-spy]")];
+if (indexLinks.length) {
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        for (const a of indexLinks) {
+          if (a.dataset.spy !== e.target.id) continue;
+          if (e.isIntersecting) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        }
+      }
+    },
+    { rootMargin: "-50% 0px -50% 0px" },
+  );
+  new Set(indexLinks.map((a) => a.dataset.spy)).forEach((id) => spy.observe(document.getElementById(id)));
+}
+
+// Cursor position in the corner, as a fraction of the window. Decorative, mouse only.
+const readout = document.getElementById("readout");
+if (readout && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      const x = (e.clientX / window.innerWidth).toFixed(3);
+      const y = (e.clientY / window.innerHeight).toFixed(3);
+      readout.textContent = `X ${x} · Y ${y}`;
+    },
+    { passive: true },
+  );
+}

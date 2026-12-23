@@ -1,74 +1,78 @@
 ---
 import { contact, links, profile } from "../data/site";
-import SectionHeader from "./SectionHeader.astro";
-import Icon from "./Icon.astro";
+const more = [
+  { label: "GitHub", href: links.github },
+  { label: "LinkedIn", href: links.linkedin },
+  { label: "Resume", href: profile.resume },
+];
 ---
 
 <section class="section" id="contact">
   <div class="container">
-    <SectionHeader label="contact" title={contact.heading} />
-    <div class="wrap reveal">
-      <p class="text">{contact.text}</p>
-      <a class="email mono" href={`mailto:${links.email}`}>
-        {links.email}
-        <Icon name="arrow" />
-      </a>
-      <div class="row">
-        <a class="btn" href={links.github} target="_blank" rel="noopener"><Icon name="github" /> GitHub</a>
-        <a class="btn" href={links.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> LinkedIn</a>
-        <a class="btn" href={profile.resume} target="_blank" rel="noopener"><Icon name="file" /> Resume</a>
-      </div>
+    <p class="label bracket">contact</p>
+    <h2>{contact.heading}</h2>
+    <p class="text">{contact.text}</p>
+    <a class="email display" href={`mailto:${links.email}`}>{links.email}</a>
+    <div class="row">
+      {more.map((l) => (
+        <a class="btn" href={l.href} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a>
+      ))}
     </div>
   </div>
 </section>
 
 <style>
-  .wrap {
-    max-width: 640px;
+  h2 {
+    margin-top: 0.6rem;
+    font-size: clamp(2.4rem, 7vw, 5.25rem);
+    letter-spacing: -0.035em;
   }
   .text {
+    max-width: 46ch;
+    margin-top: 1.25rem;
+    font-size: 1.08rem;
     color: var(--text-dim);
-    font-size: 1.1rem;
   }
   .email {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1.25rem;
-    font-size: clamp(1.05rem, 3.5vw, 1.5rem);
-    color: var(--maize);
-    border-bottom: 1px solid rgba(255, 203, 5, 0.3);
-    padding-bottom: 0.25rem;
-    word-break: break-all;
-    transition: border-color 0.2s;
+    display: inline-block;
+    margin-top: 1.75rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid var(--blue);
+    font-size: clamp(1.5rem, 3.4vw, 2.4rem);
+    font-weight: 300;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
   }
   .email:hover {
+    color: var(--maize);
     border-color: var(--maize);
-  }
-  .email :global(svg) {
-    width: 1em;
-    height: 1em;
-    flex: none;
-    transition: transform 0.25s var(--ease);
-  }
-  .email:hover :global(svg) {
-    transform: translateX(4px);
   }
   .row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
+    gap: 0.6rem;
+    margin-top: 2rem;
   }
   @media (max-width: 480px) {
+    .text {
+      margin-top: 0.8rem;
+    }
+    .email {
+      margin-top: 1.2rem;
+    }
     .row {
       display: grid;
       grid-template-columns: repeat(3, auto);
       gap: 0.5rem;
+      margin-top: 1.5rem;
     }
     .row .btn {
-      justify-content: center;
-      padding-inline: 0.6rem;
+      padding-inline: 0.5rem;
+    }
+    /* Under 32px the thin weight gets hard to read. */
+    .email {
+      font-weight: 400;
     }
   }
 </style>

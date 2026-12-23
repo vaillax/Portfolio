@@ -1,26 +1,32 @@
 :root {
-  --bg: #08090c;
-  --bg-elev: #0e1016;
-  --bg-card: #11141b;
-  --border: #1e222c;
-  --border-strong: #2a2f3b;
-  --text: #e8e9ec;
-  --text-dim: #9aa0ad;
-  --text-faint: #858c9a;
+  --bg: #07090d;
+  --bg-panel: #0b0e14;
+  --line: rgba(190, 208, 240, 0.13);
+  --line-strong: rgba(190, 208, 240, 0.3);
+  --text: #eef1f6;
+  --text-dim: #a7aebb;
+  --text-faint: #8a92a1;
 
+  /* Accents: active index item, links, focus rings, logo. Nothing else. */
   --maize: #ffcb05;
-  --maize-soft: rgba(255, 203, 5, 0.12);
   --blue: #6b9bff;
-  --blue-deep: #00274c;
-  --blue-soft: rgba(107, 155, 255, 0.12);
 
+  --font-display: "Archivo Variable", "Inter Variable", system-ui, sans-serif;
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
-  --radius: 12px;
-  --max: 1080px;
-  --gutter: clamp(1.25rem, 4vw, 2rem);
+  --max: 1400px;
+  --gutter: clamp(1rem, 4vw, 2.25rem);
+  /* Left edge of the page content, also used by the fixed index. */
+  --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+  /* Room kept free on the left for the fixed index (desktop only). */
+  --rail: 0rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1080px) {
+  :root {
+    --rail: 12.5rem;
+  }
 }
 
 *,
@@ -33,11 +39,11 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
+  background: var(--bg);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   font-size: 1rem;
@@ -47,24 +53,28 @@ body {
   overflow-x: hidden;
 }
 
-/* faint dot grid + top glow */
-body::before {
+/* fog, then grain. The grain is a file in /public because the CSP blocks data: images. */
+body::before,
+body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+body::before {
   background:
-    radial-gradient(900px 500px at 15% -10%, rgba(0, 39, 76, 0.55), transparent 70%),
-    radial-gradient(600px 400px at 95% 0%, rgba(255, 203, 5, 0.05), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: auto, auto, 28px 28px;
-  mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+    radial-gradient(60rem 34rem at 62% -8%, rgba(92, 116, 158, 0.2), transparent 70%),
+    radial-gradient(46rem 40rem at 8% 78%, rgba(58, 80, 122, 0.17), transparent 70%),
+    radial-gradient(40rem 30rem at 96% 88%, rgba(70, 90, 128, 0.12), transparent 70%);
+}
+body::after {
+  background: url("/grain.png");
 }
 
 ::selection {
-  background: var(--maize);
-  color: #000;
+  background: var(--text);
+  color: var(--bg);
 }
 
 a {
@@ -80,146 +90,191 @@ img {
 h1,
 h2,
 h3,
-h4 {
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
   margin: 0;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: 650;
 }
-
-p {
-  margin: 0;
-}
-
-ul {
-  margin: 0;
+ul,
+ol {
   padding: 0;
   list-style: none;
 }
 
+/* ── type ─────────────────────────────── */
+h1,
+h2,
+h3,
+h4,
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  text-wrap: balance;
+}
+/* Thin weight is for 32px and up only. */
+h1,
+h2,
+.display {
+  font-weight: 250;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+h3,
+h4 {
+  font-weight: 420;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+/* small uppercase mono label */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+/* [ LABEL ]. The second value keeps screen readers from reading the brackets. */
+.bracket::before {
+  content: "[ ";
+  content: "[ " / "";
+}
+.bracket::after {
+  content: " ]";
+  content: " ]" / "";
+}
+
 :focus-visible {
   outline: 2px solid var(--maize);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline-offset: 4px;
+  border-radius: 1px;
 }
 
 .container {
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 var(--gutter) 0 calc(var(--gutter) + var(--rail));
 }
 
 section.section {
-  padding: clamp(1.75rem, 6vw, 4.5rem) 0;
+  padding: clamp(1.5rem, 7vw, 6.5rem) 0;
 }
 
-.mono {
-  font-family: var(--font-mono);
+/* Phones: closer lines and sections keep the page a reasonable length. Text size stays the same. */
+@media (max-width: 699px) {
+  section.section {
+    padding: 1rem 0;
+  }
+  section.section .dim,
+  section.section .desc,
+  section.section .body {
+    line-height: 1.5;
+  }
 }
 
-/* ── buttons ─────────────────────────────── */
+/* ── buttons, chips, text links ─────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
-  padding: 0.7rem 1.15rem;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text);
-  background: var(--bg-elev);
   transition:
-    transform 0.25s var(--ease),
-    border-color 0.25s var(--ease),
-    background 0.25s var(--ease),
-    color 0.25s var(--ease);
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 }
 .btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--text-faint);
+  border-color: var(--text);
 }
-.btn svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
+.btn-solid {
+  background: #fff;
+  border-color: #fff;
+  color: var(--bg);
 }
-.btn-primary {
+.btn-solid:hover {
   background: var(--maize);
   border-color: var(--maize);
-  color: #0a0a0a;
-}
-.btn-primary:hover {
-  background: #ffd83d;
-  border-color: #ffd83d;
 }
 
-/* ── tags ─────────────────────────────── */
-.tags {
+.chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
-.tag {
+.chip {
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 5px;
-  color: var(--blue);
-  background: var(--blue-soft);
-  border: 1px solid rgba(107, 155, 255, 0.18);
-  white-space: nowrap;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
-/* ── cards ─────────────────────────────── */
-.card {
-  position: relative;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition:
-    border-color 0.3s var(--ease),
-    transform 0.3s var(--ease);
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--blue);
+  transition: color 0.2s;
 }
-/* cursor-following glow (set --mx/--my via JS) */
-.card.glow::before {
-  content: "";
+.link:hover {
+  color: var(--maize);
+}
+
+/* ── particle canvas ─────────────────────────────── */
+/* The gradient is what shows without JavaScript. */
+.field {
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s var(--ease);
+}
+.no-js .field {
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 203, 5, 0.09),
-    transparent 45%
+    closest-side at calc(var(--fx, 0.5) * 100%) calc(var(--fy, 0.5) * 100%),
+    rgba(120, 146, 196, 0.24),
+    transparent
   );
-}
-.card.glow:hover {
-  border-color: var(--border-strong);
-}
-.card.glow:hover::before {
-  opacity: 1;
 }
 
 /* ── reveal on scroll ─────────────────────────────── */
 .reveal {
   opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 0.3s var(--ease),
-    transform 0.3s var(--ease);
+  transition: opacity 0.6s var(--ease);
 }
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
+.reveal.in,
 .no-js .reveal {
   opacity: 1;
-  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -235,6 +290,5 @@ section.section {
   }
   .reveal {
     opacity: 1;
-    transform: none;
   }
 }

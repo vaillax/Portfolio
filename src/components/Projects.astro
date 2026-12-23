@@ -1,241 +1,260 @@
 ---
-import { projects } from "../data/site";
+import { featured, projects } from "../data/site";
 import SectionHeader from "./SectionHeader.astro";
+import ProjectIndex from "./ProjectIndex.astro";
 import ImageSlot from "./ImageSlot.astro";
-import Icon from "./Icon.astro";
 
-const visible = projects.filter((p) => !p.hidden);
-const featured = visible.filter((p) => p.featured);
-const others = visible.filter((p) => !p.featured);
+const others = projects.filter((p) => !p.hidden && !p.featured);
 ---
 
 <section class="section" id="projects">
   <div class="container">
     <SectionHeader label="projects" title="Things I've built" />
+    <ProjectIndex variant="row" />
 
-    <div class="featured">
-      {featured.map((p, i) => (
-        <article id={p.slug} class="card glow feat reveal">
-          {p.image && <ImageSlot src={p.image} alt={p.imageAlt ?? p.title} seed={i} />}
-          <div class="content">
-            <p class="mono kicker">{p.kicker}</p>
-            <h3>
-              {p.caseStudy ? (
-                <a class="stretch" href={p.caseStudy}>{p.title}</a>
-              ) : p.links?.[0] ? (
-                <a class="stretch" href={p.links[0].href} target="_blank" rel="noopener">{p.title}</a>
-              ) : (
-                p.title
-              )}
-            </h3>
-            <p class="desc">{p.description}</p>
-            <div class="foot">
-              <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>
-              {(p.caseStudy || p.links?.length) && (
-                <div class="links">
-                  {p.caseStudy && (
-                    <a href={p.caseStudy} class="mono" aria-label={`Case study: ${p.title}`}>
-                      Case study <Icon name="arrow" />
-                    </a>
-                  )}
-                  {p.links?.map((l) => (
-                    <a href={l.href} class="mono" target="_blank" rel="noopener" aria-label={`${l.label}: ${p.title}`}>
-                      {l.label} <Icon name="external" />
-                    </a>
-                  ))}
-                </div>
-              )}
+    {featured.map((p) => (
+      <article id={p.slug} class:list={["project", { bare: !p.image }]}>
+        <div class="visual">
+          <canvas class="field" data-field={p.field} aria-hidden="true"></canvas>
+          {p.image && (
+            <div class="shot">
+              <ImageSlot src={p.image} alt={p.imageAlt ?? p.title} sizes="(max-width: 1079px) 92vw, 420px" />
             </div>
-          </div>
-        </article>
-      ))}
-    </div>
+          )}
+        </div>
 
-    <h3 class="mono more reveal">other work</h3>
-    <div class="others">
-      {others.map((p, i) => (
-        <article id={p.slug} class="card glow small reveal">
-          <p class="mono kicker">{p.kicker}</p>
-          <h4>{p.title}</h4>
+        <div class="copy">
+          <div class="chips">{p.kicker.split(" · ").map((k) => <span class="chip">{k}</span>)}</div>
+          <div class="title">
+            <svg class="leader" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 100 L52 0 L100 0" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <span class="end" aria-hidden="true"></span>
+            <h3 class="display">{p.caseStudy ? <a href={p.caseStudy}>{p.title}</a> : p.title}</h3>
+          </div>
           <p class="desc">{p.description}</p>
-          {p.tags.length > 0 && <div class="tags">{p.tags.map((t) => <span class="tag">{t}</span>)}</div>}
-          {p.links && p.links.length > 0 && (
-            <div class="links small-links">
-              {p.links.map((l) => (
-                <a href={l.href} class="mono" target="_blank" rel="noopener" aria-label={`${l.label}: ${p.title}`}>
-                  {l.label} <Icon name="external" />
+          <div class="chips">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
+          {(p.caseStudy || p.links?.length) && (
+            <div class="links">
+              {p.caseStudy && (
+                <a href={p.caseStudy} class="link" aria-label={`View project: ${p.title}`}>
+                  <span aria-hidden="true">→</span> View project
+                </a>
+              )}
+              {p.links?.map((l) => (
+                <a href={l.href} class="link" target="_blank" rel="noopener" aria-label={`${l.label}: ${p.title}`}>
+                  {l.label} <span aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
           )}
-        </article>
+        </div>
+      </article>
+    ))}
+
+    <h3 class="label bracket more">other work</h3>
+    <ul class="others">
+      {others.map((p) => (
+        <li id={p.slug}>
+          <div>
+            <h4>{p.title}</h4>
+            <p class="label">{p.kicker}</p>
+          </div>
+          <div>
+            <p class="desc">{p.description}</p>
+            {p.links && (
+              <div class="links">
+                {p.links.map((l) => (
+                  <a href={l.href} class="link" target="_blank" rel="noopener" aria-label={`${l.label}: ${p.title}`}>
+                    {l.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>
 
 <style>
-  .featured {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
+  .project {
+    padding: 0.9rem 0;
   }
-  .feat {
-    padding: 0.75rem;
-    display: flex;
-    flex-direction: column;
+  .visual {
+    position: relative;
+    isolation: isolate;
   }
-  .feat:hover {
-    transform: translateY(-3px);
+  /* Phones: the screenshot is the visual. Only a project without one shows its particle form. */
+  .field {
+    display: none;
   }
-  /* The first two featured cards sit side by side. Later ones span both columns, image left / text right. */
-  @media (min-width: 721px) {
-    .feat:nth-child(n + 3) {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 1rem;
-    }
-    .feat:nth-child(n + 3) > :global(.img),
-    .feat:nth-child(n + 3) > :global(.ph) {
-      align-self: center;
-    }
-    .feat:nth-child(n + 3) .content {
-      padding: 0.6rem 0.6rem 0.6rem 0.4rem;
-    }
-    /* No image: let the text use the full width. */
-    .feat:nth-child(n + 3) > .content:only-child {
-      grid-column: 1 / -1;
-    }
+  .bare .visual {
+    height: 10rem;
   }
-  .content {
-    padding: 1.1rem 0.6rem 0.6rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
+  .bare .field {
+    display: block;
+    --fs: 0.95;
   }
-  /* Whole card opens the project's main link; the title is the one real link. */
-  .stretch::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
+  .copy {
+    margin-top: 1rem;
   }
-  .stretch {
+  .title {
+    position: relative;
+    margin-top: 0.9rem;
+  }
+  h3.display {
+    font-size: clamp(2rem, 3.1vw, 2.75rem);
+  }
+  h3 a {
     transition: color 0.2s;
   }
-  .stretch:hover {
+  h3 a:hover {
     color: var(--maize);
   }
-  .kicker {
-    font-size: 0.75rem;
-    color: var(--maize);
-    margin-bottom: 0.45rem;
-  }
-  h3 {
-    font-size: 1.25rem;
+  .leader,
+  .end {
+    display: none;
   }
   .desc {
     color: var(--text-dim);
-    font-size: 0.93rem;
-    margin: 0.6rem 0 1rem;
-    line-height: 1.58;
+    font-size: 0.95rem;
+    line-height: 1.55;
   }
-  .foot {
-    margin-top: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
+  .copy .desc {
+    max-width: 58ch;
+    margin: 0.6rem 0 0.8rem;
   }
   .links {
-    position: relative;
-    z-index: 1;
     display: flex;
-    gap: 0.6rem;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin-top: 0.6rem;
   }
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    background: var(--bg-elev);
-    font-size: 0.78rem;
-    color: var(--text);
-    transition:
-      color 0.2s,
-      border-color 0.2s;
-  }
-  .links a:hover {
-    color: var(--maize);
-    border-color: var(--maize);
-  }
-  .links :global(svg) {
-    width: 14px;
-    height: 14px;
-  }
-  .small-links {
-    margin-top: 1rem;
-  }
-  .more {
-    margin: clamp(3rem, 7vw, 4rem) 0 1.25rem;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-faint);
-    letter-spacing: 0;
-  }
-  .more::before {
-    content: "// ";
-    color: var(--blue);
-  }
-  .others {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
-  }
-  .small {
-    padding: 1.25rem;
-    display: flex;
-    flex-direction: column;
-  }
-  .small h4 {
-    font-size: 1rem;
-  }
-  .small .desc {
-    font-size: 0.86rem;
-    flex: 1;
-  }
-  .small .desc:last-child {
-    margin-bottom: 0;
-  }
-  @media (max-width: 720px) {
-    .featured,
-    .others {
-      grid-template-columns: 1fr;
+
+  @media (max-width: 699px) {
+    .shot :global(img) {
+      aspect-ratio: 2 / 1;
+      object-position: top;
     }
-    .featured {
-      gap: 1rem;
+    .title {
+      margin-top: 0.7rem;
     }
-    .feat {
-      padding: 0.6rem;
-    }
-    .content {
-      padding: 0.9rem 0.45rem 0.45rem;
-    }
-    .others {
-      gap: 0.75rem;
-    }
-    .small {
-      padding: 1rem 1.1rem;
-    }
-    .small-links {
-      margin-top: 0.75rem;
+    .links {
+      margin-top: 0.3rem;
     }
     .more {
-      margin: 2rem 0 1rem;
+      margin-top: 1rem;
+    }
+    .others li {
+      gap: 0.3rem;
+    }
+  }
+  @media (min-width: 700px) and (max-width: 1079px) {
+    .project {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      padding: 3rem 0;
+    }
+    .copy {
+      margin-top: 0;
+    }
+  }
+
+  /* Desktop: one project per screen, form and screenshot left, text right, joined by a leader line. */
+  @media (min-width: 1080px) {
+    .project {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(23rem, 0.68fr);
+      column-gap: 4.5rem;
+      align-items: center;
+      min-height: 100svh;
+      padding: 5.5rem 0 3rem;
+      scroll-margin-top: -5rem;
+    }
+    .visual,
+    .bare .visual {
+      height: min(74svh, 42rem);
+    }
+    .field {
+      display: block;
+      /* Runs past the column so nothing is cut off at its edge. */
+      inset: -5.5rem -3.5rem -3rem -4.5rem;
+      width: calc(100% + 8rem);
+      height: calc(100% + 8.5rem);
+      --fx: 0.51;
+      --fy: 0.41;
+      --fs: 0.68;
+    }
+    .bare .field {
+      --fy: 0.5;
+      --fs: 0.78;
+    }
+    .shot {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: min(68%, 26rem);
+    }
+    .copy {
+      margin-top: 0;
+    }
+    .leader {
+      display: block;
+      position: absolute;
+      right: calc(100% + 1rem);
+      top: 1.4rem;
+      width: 8rem;
+      height: 5rem;
+      overflow: visible;
+      fill: none;
+      stroke: rgba(222, 232, 250, 0.6);
+      stroke-width: 1px;
+    }
+    .end {
+      display: block;
+      position: absolute;
+      right: calc(100% + 9rem - 2px);
+      top: calc(6.4rem - 2px);
+      width: 5px;
+      height: 5px;
+      background: var(--text);
+    }
+  }
+
+  .more {
+    margin: 1.5rem 0 1rem;
+    font-weight: 400;
+    font-stretch: 100%;
+  }
+  .others {
+    border-top: 1px solid var(--line);
+  }
+  .others li {
+    display: grid;
+    gap: 0.5rem 2.5rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  h4 {
+    font-size: 1.1rem;
+  }
+  .others .label {
+    margin-top: 0.15rem;
+  }
+  .others .links {
+    margin: 0.25rem 0 -0.4rem;
+  }
+  @media (min-width: 700px) {
+    .others li {
+      grid-template-columns: 19rem 1fr;
+      padding: 1.5rem 0;
+    }
+    .others .desc {
+      max-width: 66ch;
     }
   }
 </style>

@@ -1,0 +1,116 @@
+---
+import { featured } from "../data/site";
+
+interface Props {
+  /** rail: fixed on the left (desktop). row: compact list inside the page (tablets). column: in a case study. */
+  variant: "rail" | "row" | "column";
+  /** Slug of the case study being shown. */
+  current?: string;
+}
+const { variant, current } = Astro.props;
+const onHome = variant !== "column";
+---
+
+<nav class:list={["index", variant]} aria-label="Project index">
+  {variant !== "row" && <p class="label bracket">Index</p>}
+  <ul>
+    {featured.map((p) => (
+      <li>
+        <a
+          class="label"
+          href={onHome ? `#${p.slug}` : (p.caseStudy ?? `/#${p.slug}`)}
+          data-spy={onHome ? p.slug : undefined}
+          aria-current={p.slug === current ? "page" : undefined}
+        >
+          {p.indexLabel}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+{variant === "rail" && <p class="label readout" id="readout" aria-hidden="true"></p>}
+
+<style>
+  a {
+    position: relative;
+    display: inline-block;
+    padding: 0.2rem 0;
+    transition:
+      color 0.2s,
+      padding 0.2s var(--ease);
+  }
+  a:hover {
+    color: var(--text);
+  }
+  ul {
+    margin-top: 0.5rem;
+  }
+  li {
+    line-height: 1;
+  }
+  a[aria-current] {
+    padding-left: 0.95rem;
+    color: var(--text);
+  }
+  a[aria-current]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    background: var(--maize);
+  }
+
+  .rail,
+  .readout {
+    display: none;
+  }
+  @media (min-width: 1080px) {
+    .rail {
+      display: block;
+      position: fixed;
+      top: 6.5rem;
+      left: var(--edge);
+      z-index: 5;
+    }
+    .readout {
+      display: block;
+      position: fixed;
+      bottom: 1.75rem;
+      left: var(--edge);
+      z-index: 5;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .row {
+      display: none;
+    }
+  }
+
+  .row ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .row li {
+    border-bottom: 1px solid var(--line);
+  }
+  .row a {
+    display: block;
+    padding-block: 0.8rem;
+  }
+
+  /* No room for an index on phones. The projects come right after the hero anyway. */
+  @media (max-width: 699px) {
+    .row {
+      display: none;
+    }
+  }
+  @media (max-width: 1079px) {
+    .column {
+      display: none;
+    }
+  }
+</style>

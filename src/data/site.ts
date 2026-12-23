@@ -11,6 +11,8 @@ export const profile = {
   subtitle:
     "I'm a computer science junior at the University of Michigan. I make web apps, AI workflows, and Roblox games.",
   status: "Open to SWE internships, Summer 2027",
+  /** Small label at the top center of every page. */
+  roleLabel: "Summer 2027 SWE internship",
   location: "Ann Arbor, MI",
   graduation: "May 2028",
   resume: "/resume.pdf",
@@ -30,7 +32,7 @@ export const nav = [
   { label: "Contact", href: "/#contact" },
 ];
 
-/** Desktop hero panel. Each number must match a project below. */
+/** Results row under the desktop hero. Each number must match a project below. */
 export const results = [
   {
     value: "20%",
@@ -96,7 +98,6 @@ export type Job = {
   role: string;
   location: string;
   dates: string;
-  highlight?: boolean;
   /** Where to read more: a case study page or a project card. */
   more?: { label: string; href: string };
   bullets: string[];
@@ -109,7 +110,6 @@ export const experience: Job[] = [
     role: "Development Summer Intern (D-SIP)",
     location: "Ann Arbor, MI",
     dates: "May 2026 – Aug 2026",
-    highlight: true,
     more: { label: "Read the case study", href: "/projects/ross-ai-agent/" },
     bullets: [
       "Built an n8n workflow connecting Google Workspace and OpenAI agents, used by 10+ gift officers.",
@@ -121,7 +121,6 @@ export const experience: Job[] = [
     role: "Intern",
     location: "Ann Arbor, MI",
     dates: "Jan 2026 – Dec 2026",
-    highlight: true,
     bullets: [
       "Built the foundational ontology for a small language model's behavioral decision-making layer, structuring complex datasets with JSON, spreadsheets, and some Python.",
     ],
@@ -131,7 +130,6 @@ export const experience: Job[] = [
     role: "Research Assistant",
     location: "Ann Arbor, MI",
     dates: "Nov 2026 – Present",
-    highlight: true,
     bullets: ["Research AI contestability on a faculty-led team studying AI accountability."],
   },
   {
@@ -166,16 +164,20 @@ export type Project = {
   kicker: string;
   description: string;
   tags: string[];
-  /** Anchor id for the card, so other parts of the site can link to it. */
+  /** Anchor id for the project, so other parts of the site can link to it. Featured projects need one. */
   slug?: string;
+  /** Short name in the project index. Featured projects need one. */
+  indexLabel?: string;
+  /** Particle form behind a featured project (see `forms` in public/scripts/field.js). */
+  field?: "code" | "paths" | "lattice" | "shards";
   /**
    * Path under /public to a 1200×675 .webp, e.g. "/projects/jarvis.webp". A 640px-wide copy
-   * named "jarvis-640.webp" must sit beside it. Leave null for a styled placeholder.
+   * named "jarvis-640.webp" must sit beside it. Leave null to show the particle form alone.
    */
   image: string | null;
   /** Describes what the screenshot shows, for screen readers. */
   imageAlt?: string;
-  /** Path of a case study page (see `caseStudies`). The card title links here first. */
+  /** Path of a case study page (see `caseStudies`). The project title links here first. */
   caseStudy?: string;
   links?: { label: string; href: string }[];
   featured?: boolean;
@@ -192,6 +194,8 @@ export const projects: Project[] = [
       "Events, RSVPs, and QR-code check-in for the club, replacing a Google Form. I made the product, architecture, and security decisions and built it with AI coding tools. Live since November 2026, with 350+ automated tests.",
     tags: ["Next.js", "TypeScript", "Supabase", "Playwright", "GitHub Actions"],
     slug: "roblox-at-um",
+    indexLabel: "Club Website",
+    field: "code",
     image: "/projects/roblox-at-um.webp",
     imageAlt:
       "Home page of the Roblox at UM club website, with Join the club and View Events buttons above an Upcoming Events list.",
@@ -206,20 +210,12 @@ export const projects: Project[] = [
       "An n8n workflow with OpenAI agents that creates contact reports, event briefs, donor follow-up emails, and research briefs. I turned staff needs into requirements, built it, and documented it. 10+ gift officers used it, and it cut their admin and prep time by 20%.",
     tags: ["n8n", "OpenAI agents", "Google Workspace"],
     slug: "ross-ai-agent",
+    indexLabel: "AI Admin Agent",
+    field: "paths",
     image: "/projects/ross-ai-agent.webp",
     imageAlt:
       "n8n workflow canvas: a Switch node routes each request to a Research, Interactions, Event Brief or Follow-up model, which then creates documents and sends email.",
     caseStudy: "/projects/ross-ai-agent/",
-    featured: true,
-  },
-  {
-    title: "Shattered Reach",
-    kicker: "Roblox game · In development",
-    description:
-      "An elemental PvP game on Roblox for PC and mobile. I design it, write the specs, direct AI coding agents, and playtest. Attack warnings match hitboxes, and there is a low-effects mode. An older version is live.",
-    tags: ["Roblox Studio", "Lua", "Game design"],
-    slug: "shattered-reach",
-    image: null,
     featured: true,
   },
   {
@@ -229,9 +225,23 @@ export const projects: Project[] = [
       "The foundation for the model's behavioral decision-making layer. I built the ontology and translated behavioral science research into taxonomies a machine can read.",
     tags: ["Ontology", "JSON", "Python"],
     slug: "trubai-ontology",
+    indexLabel: "Ontology",
+    field: "lattice",
     image: "/projects/trubai-ontology.webp",
     imageAlt:
       "TrubAI web app screen titled Locate the issue: an address form and analysis-area controls beside a street map of Detroit.",
+    featured: true,
+  },
+  {
+    title: "Shattered Reach",
+    kicker: "Roblox game · In development",
+    description:
+      "An elemental PvP game on Roblox for PC and mobile. I design it, write the specs, direct AI coding agents, and playtest. Attack warnings match hitboxes, and there is a low-effects mode. An older version is live.",
+    tags: ["Roblox Studio", "Lua", "Game design"],
+    slug: "shattered-reach",
+    indexLabel: "Shattered Reach",
+    field: "shards",
+    image: null,
     featured: true,
   },
   {
@@ -284,12 +294,17 @@ export const projects: Project[] = [
   },
 ];
 
+/** The projects that get a full section and a place in the index. */
+export const featured = projects.filter((p) => p.featured && !p.hidden);
+
 export type CaseStudy = {
   /** Page address: /projects/<slug>/. Must match a project's `slug`; title and image come from there. */
   slug: string;
   /** Meta description for search results and link previews. */
   description: string;
   facts: { label: string; value: string }[];
+  /** Shown as outlined chips. */
+  stack: string[];
   caption: string;
   sections: {
     heading: string;
@@ -306,8 +321,8 @@ export const caseStudies: CaseStudy[] = [
     facts: [
       { label: "Role", value: "Developer" },
       { label: "Dates", value: "Nov 2026 – Present" },
-      { label: "Stack", value: "Next.js 16, React 19, TypeScript, Supabase, Tailwind CSS" },
     ],
+    stack: ["Next.js 16", "React 19", "TypeScript", "Supabase", "Tailwind CSS"],
     caption: "The home page of the live site.",
     sections: [
       {
@@ -373,8 +388,8 @@ export const caseStudies: CaseStudy[] = [
     facts: [
       { label: "Role", value: "Development Summer Intern (D-SIP)" },
       { label: "Dates", value: "May 2026 – Aug 2026" },
-      { label: "Stack", value: "n8n, OpenAI agents, Google Workspace" },
     ],
+    stack: ["n8n", "OpenAI agents", "Google Workspace"],
     caption: "Part of the n8n workflow. Each request goes through the switch step on the left.",
     sections: [
       {

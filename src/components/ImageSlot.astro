@@ -1,28 +1,18 @@
 ---
-// Shows the project image if provided, otherwise a styled placeholder.
+// A project screenshot. Each .webp has a 640px-wide copy beside it for phones.
 interface Props {
-  src: string | null;
+  src: string;
   alt: string;
-  seed?: number;
   /** Set for an image at the top of a page, so it loads right away. */
   eager?: boolean;
   sizes?: string;
 }
-const { src, alt, seed = 0, eager = false, sizes = "(max-width: 720px) 92vw, 520px" } = Astro.props;
-const hues = [
-  ["#00274c", "#ffcb05"],
-  ["#0d1b3d", "#6b9bff"],
-  ["#1a1633", "#ffcb05"],
-  ["#0b2236", "#6b9bff"],
-];
-const [a, b] = hues[seed % hues.length];
-// Each .webp has a 640px-wide copy beside it for phones.
-const small = src && src.endsWith(".webp") ? src.replace(/\.webp$/, "-640.webp") : null;
+const { src, alt, eager = false, sizes = "92vw" } = Astro.props;
+const small = src.endsWith(".webp") ? src.replace(/\.webp$/, "-640.webp") : null;
 ---
 
-{src ? (
+<div class="frame">
   <img
-    class="img"
     src={src}
     srcset={small ? `${small} 640w, ${src} 1200w` : undefined}
     sizes={small ? sizes : undefined}
@@ -32,45 +22,19 @@ const small = src && src.endsWith(".webp") ? src.replace(/\.webp$/, "-640.webp")
     loading={eager ? "eager" : "lazy"}
     decoding="async"
   />
-) : (
-  <div class="ph" style={`--a:${a};--b:${b}`} role="img" aria-label={`${alt} (image coming soon)`}>
-    <span class="mono">// add image → public/projects/</span>
-  </div>
-)}
+</div>
 
 <style>
-  .img,
-  .ph {
+  .frame {
+    padding: 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--bg-panel);
+  }
+  img {
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-  }
-  .ph {
-    position: relative;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    background:
-      radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--b) 22%, transparent), transparent 55%),
-      linear-gradient(135deg, var(--a), #0b0d12 75%);
-  }
-  .ph::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-    background-size: 24px 24px;
-    mask-image: radial-gradient(circle at center, #000, transparent 80%);
-  }
-  .ph span {
-    position: relative;
-    z-index: 1;
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.45);
   }
 </style>

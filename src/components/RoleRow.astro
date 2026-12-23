@@ -8,37 +8,37 @@ interface Props {
 const { org, role, dates, text } = Astro.props;
 ---
 
-<article class="role-row">
+<article>
   <h4>{org}</h4>
-  <p class="r">{role} <span class="mono d">{dates}</span></p>
+  <p class="r">{role} <span class="label">{dates}</span></p>
   {text && <p class="t">{text}</p>}
 </article>
 
 <style>
-  .role-row {
-    padding: 0.65rem 0;
-    border-bottom: 1px solid var(--border);
+  article {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
   }
   h4 {
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
   .r {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 0.6rem;
-    margin-top: 0.15rem;
-    font-size: 0.88rem;
-    color: var(--blue);
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
-  .d {
-    font-size: 0.75rem;
-    color: var(--text-faint);
+  .label {
+    margin-left: 0.5rem;
+    white-space: nowrap;
   }
   .t {
-    margin-top: 0.2rem;
-    font-size: 0.88rem;
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
     line-height: 1.55;
     color: var(--text-dim);
+  }
+  @media (max-width: 640px) {
+    article {
+      padding: 0.7rem 0;
+    }
   }
 </style>
