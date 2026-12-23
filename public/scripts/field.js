@@ -93,7 +93,7 @@ const forms = {
     },
   },
 
-  // Gift officer agent: one stream of requests, a switch, four paths.
+  // Gift officer agent: one stream of requests, a switch, five paths.
   paths: {
     count: 4200,
     sway: 0.22,
@@ -101,11 +101,11 @@ const forms = {
     tilt: 0.12,
     build(n, rnd, add) {
       const jitter = (s) => (rnd() + rnd() + rnd() - 1.5) * s;
-      const lanes = [-0.66, -0.22, 0.22, 0.66];
+      const lanes = [-0.66, -0.33, 0, 0.33, 0.66];
       const flow = [];
       for (let i = 0; i < n; i++) {
         const kind = rnd();
-        const lane = lanes[i % 4];
+        const lane = lanes[i % lanes.length];
         if (kind < 0.3) {
           const hub = kind < 0.09;
           const [x, y, z] = onSphere(Math.floor(rnd() * 500), 500);

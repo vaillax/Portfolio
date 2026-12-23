@@ -212,7 +212,7 @@ export const projects: Project[] = [
     title: "AI Admin Agent for Gift Officers",
     kicker: "Ross · May 2026 – Aug 2026",
     summary: {
-      what: "An n8n workflow with OpenAI agents that creates contact reports, event briefs, donor follow-up emails, and research briefs.",
+      what: "An n8n workflow with OpenAI agents that handles research briefs, contact reports, event prep, follow-up emails, and discovery outreach.",
       did: "I turned staff needs into requirements, built it, and documented it.",
       result: "10+ gift officers used it, and it cut their admin and prep time by 20%.",
     },
@@ -222,8 +222,14 @@ export const projects: Project[] = [
     field: "paths",
     image: "/projects/ross-ai-agent.webp",
     imageAlt:
-      "n8n workflow canvas: a Switch node routes each request to a Research, Interactions, Event Brief or Follow-up model, which then creates documents and sends email.",
+      "n8n workflow canvas: a Switch node routes each request down one of five paths: Research, Interactions, Event Brief, Follow-up, or Discovery. The first four lead to document and email steps, and the Discovery path continues out of frame.",
     caseStudy: "/projects/ross-ai-agent/",
+    links: [
+      {
+        label: "Watch my showcase video",
+        href: "https://umdsipshowcase.wordpress.com/2026/07/07/ross-school-of-business-office-of-advancement/",
+      },
+    ],
     featured: true,
   },
   {
@@ -253,7 +259,9 @@ export const projects: Project[] = [
     slug: "shattered-reach",
     indexLabel: "Shattered Reach",
     field: "shards",
-    image: null,
+    image: "/projects/shattered-reach.webp",
+    imageAlt:
+      "Shattered Reach lobby island in Roblox Studio: a broken stone arch with a glowing crystal, between the Rewards and Elements stations, with floating islands in the sky behind it.",
     featured: true,
   },
   {
@@ -413,7 +421,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "ross-ai-agent",
     description:
-      "How I built an n8n workflow with OpenAI agents that cut gift officers' admin and prep time by 20% at the Ross School of Business.",
+      "How I built BriefBlue, an AI admin agent for gift officers. This n8n workflow with OpenAI agents cut their admin and prep time by 20% at the Ross School of Business.",
     facts: [
       { label: "Role", value: "Development Summer Intern (D-SIP)" },
       { label: "Dates", value: "May 2026 – Aug 2026" },
@@ -425,7 +433,7 @@ export const caseStudies: CaseStudy[] = [
         heading: "The problem",
         paragraphs: [
           "Gift officers at the Ross School of Business work with donors.",
-          "Their administrative and prep work includes contact reports, event briefs, donor follow-up emails, and research briefs. The workflow I built creates all four.",
+          "Their administrative and prep work includes research briefs, contact reports, event prep, follow-up emails, and discovery outreach. The workflow I built handles all five.",
         ],
       },
       {
@@ -438,21 +446,22 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "How it works",
         paragraphs: [
-          "A switch step reads the type of each request and sends it down one of four paths. Every path has its own OpenAI model step.",
+          "A switch step reads the type of each request and sends it down one of five paths. Every path has its own OpenAI model step.",
         ],
         items: [
           { title: "Research.", text: "Formats the model's answer and sends it by email." },
           { title: "Interactions.", text: "Creates a Google Doc, updates it, and sends an email." },
           { title: "Event brief.", text: "Follows the same steps as interactions, with its own model step." },
           { title: "Follow-up.", text: "Passes the model's text to an email step." },
+          { title: "Discovery.", text: "Handles discovery outreach requests." },
         ],
       },
       {
         heading: "Key decisions",
         items: [
           {
-            title: "One workflow, four separate paths.",
-            text: "The four kinds of request need different output. Each path has its own model step and its own delivery steps, so one can change without rewriting the others.",
+            title: "One workflow, five separate paths.",
+            text: "The five kinds of request need different output. Each path has its own model step and its own delivery steps, so one can change without rewriting the others.",
           },
           {
             title: "Results arrive in Google Docs and Gmail.",
