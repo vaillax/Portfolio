@@ -261,7 +261,7 @@ export const projects: Project[] = [
     field: "shards",
     image: "/projects/shattered-reach.webp",
     imageAlt:
-      "Shattered Reach lobby island in Roblox Studio: a broken stone arch with a glowing crystal, between the Rewards and Elements stations, with floating islands in the sky behind it.",
+      "Shattered Reach lobby island in Roblox Studio: a broken stone arch with a glowing crystal, between the Rewards and Elements stations, with a floating island in the sky behind it.",
     featured: true,
   },
   {
