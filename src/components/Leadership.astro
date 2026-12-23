@@ -16,7 +16,7 @@ const f = leadership.feature;
         <h3 class="display">{f.org}</h3>
         <p>{f.role}</p>
       </div>
-      <div class="dim">
+      <div class="text">
         <p>{f.description}</p>
         {f.bullets.map((b) => <p>{b}</p>)}
       </div>
@@ -39,7 +39,7 @@ const f = leadership.feature;
       <div class="roles">
         {leadership.moreRoles.map((r) => <RoleRow {...r} />)}
       </div>
-      <p class="dim mentor"><strong>Mentorship:</strong> {leadership.mentorship.join(", ")}</p>
+      <p class="mentor"><strong>Mentorship:</strong> {leadership.mentorship.join(", ")}</p>
     </details>
   </div>
 </section>
@@ -55,13 +55,10 @@ const f = leadership.feature;
     margin: 0.35rem 0 0.4rem;
     font-size: clamp(2rem, 3.4vw, 2.6rem);
   }
-  .dim {
+  .text {
     display: grid;
     gap: 0.75rem;
-    max-width: 62ch;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: var(--text-dim);
+    max-width: var(--measure);
   }
   .stats {
     display: grid;
@@ -109,12 +106,11 @@ const f = leadership.feature;
     color: var(--maize);
   }
   .mentor {
-    display: block;
+    max-width: var(--measure);
     margin-top: 1rem;
   }
   .mentor strong {
-    color: var(--text);
-    font-weight: 500;
+    font-weight: 600;
   }
   @media (min-width: 700px) {
     .feature,

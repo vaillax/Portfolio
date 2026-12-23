@@ -4,12 +4,17 @@ import SectionHeader from "./SectionHeader.astro";
 import ProjectIndex from "./ProjectIndex.astro";
 import ImageSlot from "./ImageSlot.astro";
 
+const lines = [
+  { key: "what", label: "What it is" },
+  { key: "did", label: "What I did" },
+  { key: "result", label: "Result" },
+] as const;
 const others = projects.filter((p) => !p.hidden && !p.featured);
 ---
 
 <section class="section" id="projects">
   <div class="container">
-    <SectionHeader label="projects" title="Things I've built" />
+    <div data-quiet><SectionHeader label="projects" title="Things I've built" /></div>
     <ProjectIndex variant="row" />
 
     {featured.map((p) => (
@@ -18,12 +23,12 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
           <canvas class="field" data-field={p.field} aria-hidden="true"></canvas>
           {p.image && (
             <div class="shot">
-              <ImageSlot src={p.image} alt={p.imageAlt ?? p.title} sizes="(max-width: 1079px) 92vw, 420px" />
+              <ImageSlot src={p.image} alt={p.imageAlt ?? p.title} sizes="(max-width: 1079px) 92vw, 480px" />
             </div>
           )}
         </div>
 
-        <div class="copy">
+        <div class="copy" data-quiet>
           <div class="chips">{p.kicker.split(" · ").map((k) => <span class="chip">{k}</span>)}</div>
           <div class="title">
             <svg class="leader" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -32,7 +37,14 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
             <span class="end" aria-hidden="true"></span>
             <h3 class="display">{p.caseStudy ? <a href={p.caseStudy}>{p.title}</a> : p.title}</h3>
           </div>
-          <p class="desc">{p.description}</p>
+          <dl>
+            {lines.map(({ key, label }) => p.summary?.[key] && (
+              <div>
+                <dt class="label">{label}</dt>
+                <dd>{p.summary[key]}</dd>
+              </div>
+            ))}
+          </dl>
           <div class="chips">{p.tags.map((t) => <span class="chip">{t}</span>)}</div>
           {(p.caseStudy || p.links?.length) && (
             <div class="links">
@@ -117,14 +129,11 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
   .end {
     display: none;
   }
-  .desc {
-    color: var(--text-dim);
-    font-size: 0.95rem;
-    line-height: 1.55;
-  }
-  .copy .desc {
-    max-width: 58ch;
-    margin: 0.6rem 0 0.8rem;
+  dl {
+    display: grid;
+    gap: 0.7rem;
+    max-width: var(--measure);
+    margin: 0.8rem 0 1rem;
   }
   .links {
     display: flex;
@@ -164,40 +173,38 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
     }
   }
 
-  /* Desktop: one project per screen, form and screenshot left, text right, joined by a leader line. */
+  /* Desktop: form and screenshot left, text right, joined by a leader line. All of it fits in 1280x800. */
   @media (min-width: 1080px) {
     .project {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(23rem, 0.68fr);
-      column-gap: 4.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 4rem;
       align-items: center;
-      min-height: 100svh;
-      padding: 5.5rem 0 3rem;
-      scroll-margin-top: -5rem;
+      padding: 2rem 0;
     }
     .visual,
     .bare .visual {
-      height: min(74svh, 42rem);
+      height: 31rem;
     }
     .field {
       display: block;
       /* Runs past the column so nothing is cut off at its edge. */
-      inset: -5.5rem -3.5rem -3rem -4.5rem;
-      width: calc(100% + 8rem);
-      height: calc(100% + 8.5rem);
-      --fx: 0.51;
-      --fy: 0.41;
-      --fs: 0.68;
+      inset: -2rem -3.5rem;
+      width: calc(100% + 7rem);
+      height: calc(100% + 4rem);
+      --fx: 0.5;
+      --fy: 0.4;
+      --fs: 0.72;
     }
     .bare .field {
       --fy: 0.5;
-      --fs: 0.78;
+      --fs: 0.82;
     }
     .shot {
       position: absolute;
       left: 0;
       bottom: 0;
-      width: min(68%, 26rem);
+      width: min(84%, 30rem);
     }
     .copy {
       margin-top: 0;
@@ -240,7 +247,10 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
     border-bottom: 1px solid var(--line);
   }
   h4 {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
+  }
+  .desc {
+    max-width: var(--measure);
   }
   .others .label {
     margin-top: 0.15rem;
@@ -252,9 +262,6 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
     .others li {
       grid-template-columns: 19rem 1fr;
       padding: 1.5rem 0;
-    }
-    .others .desc {
-      max-width: 66ch;
     }
   }
 </style>

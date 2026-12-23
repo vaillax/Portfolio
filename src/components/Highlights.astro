@@ -1,0 +1,69 @@
+---
+import { highlights } from "../data/site";
+---
+
+<section id="highlights">
+  <div class="container">
+    <h2 class="label bracket">Highlights</h2>
+    <ul>
+      {highlights.map((h) => (
+        <li>
+          <a href={h.href}>
+            <span class="display v">{h.value}</span>
+            <span class="t">{h.text}</span>
+            <span class="go" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  section {
+    padding: 1.5rem 0;
+  }
+  h2 {
+    font-weight: 400;
+    font-stretch: 100%;
+  }
+  ul {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+  a {
+    display: grid;
+    grid-template-columns: 5.75rem 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0;
+  }
+  .v {
+    font-size: 2rem;
+    letter-spacing: -0.04em;
+  }
+  .v,
+  .go {
+    transition: color 0.2s;
+  }
+  .go {
+    color: var(--blue);
+    font-family: var(--font-mono);
+  }
+  a:hover .v,
+  a:hover .go {
+    color: var(--maize);
+  }
+  @media (min-width: 700px) {
+    a {
+      grid-template-columns: 7.5rem 1fr auto;
+      padding: 0.85rem 0;
+    }
+    .v {
+      font-size: 2.25rem;
+    }
+  }
+</style>

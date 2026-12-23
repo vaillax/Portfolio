@@ -32,8 +32,8 @@ export const nav = [
   { label: "Contact", href: "/#contact" },
 ];
 
-/** Results row under the desktop hero. Each number must match a project below. */
-export const results = [
+/** Highlights block after the hero. Each number must match a project below. */
+export const highlights = [
   {
     value: "20%",
     text: "less admin and prep time for gift officers using my AI workflow",
@@ -48,6 +48,11 @@ export const results = [
     value: "300+",
     text: "student users of the resource site I built for oSTEM",
     href: "/#ostem-resource-hub",
+  },
+  {
+    value: "100+",
+    text: "electric vehicle policy cases in the research database I built",
+    href: "/#global-ev-research",
   },
 ];
 
@@ -162,7 +167,10 @@ export const experience: Job[] = [
 export type Project = {
   title: string;
   kicker: string;
-  description: string;
+  /** Featured projects: three short labeled lines. Leave `result` out if there isn't one. */
+  summary?: { what: string; did: string; result?: string };
+  /** Other work: one short paragraph. */
+  description?: string;
   tags: string[];
   /** Anchor id for the project, so other parts of the site can link to it. Featured projects need one. */
   slug?: string;
@@ -185,13 +193,15 @@ export type Project = {
   hidden?: boolean;
 };
 
-// Descriptions: what it is, what I did, what came of it. 45 words or fewer.
 export const projects: Project[] = [
   {
     title: "Roblox at UM Club Website",
     kicker: "Roblox at UM · Nov 2026 – Present",
-    description:
-      "Events, RSVPs, and QR-code check-in for the club, replacing a Google Form. I made the product, architecture, and security decisions and built it with AI coding tools. Live since November 2026, with 350+ automated tests.",
+    summary: {
+      what: "Events, RSVPs, and QR-code check-in for the club, replacing a Google Form.",
+      did: "I made the product, architecture, and security decisions and built it with AI coding tools.",
+      result: "Live since November 2026, with 350+ automated tests.",
+    },
     tags: ["Next.js", "TypeScript", "Supabase", "Playwright", "GitHub Actions"],
     slug: "roblox-at-um",
     indexLabel: "Club Website",
@@ -206,8 +216,11 @@ export const projects: Project[] = [
   {
     title: "AI Admin Agent for Gift Officers",
     kicker: "Ross · May 2026 – Aug 2026",
-    description:
-      "An n8n workflow with OpenAI agents that creates contact reports, event briefs, donor follow-up emails, and research briefs. I turned staff needs into requirements, built it, and documented it. 10+ gift officers used it, and it cut their admin and prep time by 20%.",
+    summary: {
+      what: "An n8n workflow with OpenAI agents that creates contact reports, event briefs, donor follow-up emails, and research briefs.",
+      did: "I turned staff needs into requirements, built it, and documented it.",
+      result: "10+ gift officers used it, and it cut their admin and prep time by 20%.",
+    },
     tags: ["n8n", "OpenAI agents", "Google Workspace"],
     slug: "ross-ai-agent",
     indexLabel: "AI Admin Agent",
@@ -221,8 +234,10 @@ export const projects: Project[] = [
   {
     title: "Behavioral Ontology for a Small Language Model",
     kicker: "TrubAI · Jan 2026 – Dec 2026",
-    description:
-      "The foundation for the model's behavioral decision-making layer. I built the ontology and translated behavioral science research into taxonomies a machine can read.",
+    summary: {
+      what: "The foundation for the model's behavioral decision-making layer.",
+      did: "I built the ontology and translated behavioral science research into taxonomies a machine can read.",
+    },
     tags: ["Ontology", "JSON", "Python"],
     slug: "trubai-ontology",
     indexLabel: "Ontology",
@@ -235,8 +250,11 @@ export const projects: Project[] = [
   {
     title: "Shattered Reach",
     kicker: "Roblox game · In development",
-    description:
-      "An elemental PvP game on Roblox for PC and mobile. I design it, write the specs, direct AI coding agents, and playtest. Attack warnings match hitboxes, and there is a low-effects mode. An older version is live.",
+    summary: {
+      what: "An elemental PvP game on Roblox for PC and mobile. Attack warnings match hitboxes, and there is a low-effects mode.",
+      did: "I design it, write the specs, direct AI coding agents, and playtest.",
+      result: "An older version is live.",
+    },
     tags: ["Roblox Studio", "Lua", "Game design"],
     slug: "shattered-reach",
     indexLabel: "Shattered Reach",
@@ -275,6 +293,7 @@ export const projects: Project[] = [
     description:
       "A database of 100+ electric vehicle policy cases across 15+ countries. I built it as a student researcher and presented the findings at the 2025 UROP Symposium.",
     tags: [],
+    slug: "global-ev-research",
     image: null,
   },
   {
@@ -328,7 +347,8 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "The problem",
         paragraphs: [
-          "Roblox at UM is the student club I cofounded at the University of Michigan. We were using a Google Form. This site replaces it and puts events, RSVPs, and attendance check-in in one place.",
+          "Roblox at UM is the student club I cofounded at the University of Michigan. We were using a Google Form.",
+          "This site replaces it and puts events, RSVPs, and attendance check-in in one place.",
         ],
       },
       {
@@ -352,7 +372,9 @@ export const caseStudies: CaseStudy[] = [
           },
         ],
         paragraphs: [
-          "The front end is Next.js and React in TypeScript, hosted on Vercel. Supabase provides the Postgres database, Google sign-in, and realtime updates. Playwright runs the end-to-end tests, and GitHub Actions starts them on every push.",
+          "The front end is Next.js and React in TypeScript, hosted on Vercel.",
+          "Supabase provides the Postgres database, Google sign-in, and realtime updates.",
+          "Playwright runs the end-to-end tests, and GitHub Actions starts them on every push.",
         ],
       },
       {
@@ -375,7 +397,8 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "The result",
         paragraphs: [
-          "The site opened publicly on November 29, 2026. Check-in had a soft launch at our December 10 event, and the full launch is planned for the start of Winter 2027.",
+          "The site opened publicly on November 29, 2026.",
+          "Check-in had a soft launch at our December 10 event, and the full launch is planned for the start of Winter 2027.",
           "It has 350+ automated tests across the end-to-end and unit suites.",
         ],
       },
@@ -395,13 +418,15 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "The problem",
         paragraphs: [
-          "Gift officers at the Ross School of Business work with donors. Their administrative and prep work includes contact reports, event briefs, donor follow-up emails, and research briefs. The workflow I built creates all four.",
+          "Gift officers at the Ross School of Business work with donors.",
+          "Their administrative and prep work includes contact reports, event briefs, donor follow-up emails, and research briefs. The workflow I built creates all four.",
         ],
       },
       {
         heading: "My role",
         paragraphs: [
-          "I was a summer intern on the development side of the school. I turned what staff needed into technical requirements, built the workflow in n8n, and documented the approach so it can be reused.",
+          "I was a summer intern on the development side of the school.",
+          "I turned what staff needed into technical requirements, built the workflow in n8n, and documented the approach so it can be reused.",
         ],
       },
       {

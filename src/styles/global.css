@@ -3,9 +3,10 @@
   --bg-panel: #0b0e14;
   --line: rgba(190, 208, 240, 0.13);
   --line-strong: rgba(190, 208, 240, 0.3);
-  --text: #eef1f6;
-  --text-dim: #a7aebb;
-  --text-faint: #8a92a1;
+  /* Titles and body text. */
+  --text: #e6e8ec;
+  /* Small mono labels, chips and captions. */
+  --text-dim: #b8c0cd;
 
   /* Accents: active index item, links, focus rings, logo. Nothing else. */
   --maize: #ffcb05;
@@ -15,6 +16,13 @@
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* Body text: 16px on phones, 17px from tablets up. Nothing in Inter goes below this. */
+  --body: 1rem;
+  /* Smallest size for mono labels (13px). */
+  --small: 0.8125rem;
+  /* About 65 characters of Inter. (65ch would be nearer 80: a "0" is wider than most letters.) */
+  --measure: 30em;
+
   --max: 1400px;
   --gutter: clamp(1rem, 4vw, 2.25rem);
   /* Left edge of the page content, also used by the fixed index. */
@@ -22,6 +30,11 @@
   /* Room kept free on the left for the fixed index (desktop only). */
   --rail: 0rem;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 700px) {
+  :root {
+    --body: 1.0625rem;
+  }
 }
 @media (min-width: 1080px) {
   :root {
@@ -46,8 +59,8 @@ body {
   margin: 0;
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: var(--body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
@@ -136,11 +149,11 @@ h4 {
 /* small uppercase mono label */
 .label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--small);
   line-height: 1.5;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 /* [ LABEL ]. The second value keeps screen readers from reading the brackets. */
 .bracket::before {
@@ -169,15 +182,10 @@ section.section {
   padding: clamp(1.5rem, 7vw, 6.5rem) 0;
 }
 
-/* Phones: closer lines and sections keep the page a reasonable length. Text size stays the same. */
+/* Phones: closer sections keep the page a reasonable length. */
 @media (max-width: 699px) {
   section.section {
     padding: 1rem 0;
-  }
-  section.section .dim,
-  section.section .desc,
-  section.section .body {
-    line-height: 1.5;
   }
 }
 
@@ -192,7 +200,7 @@ section.section {
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--small);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -226,7 +234,7 @@ section.section {
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--small);
   line-height: 1.4;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -239,7 +247,7 @@ section.section {
   gap: 0.45rem;
   padding: 0.5rem 0;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--blue);

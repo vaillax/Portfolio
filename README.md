@@ -12,10 +12,11 @@ Astro static site. Near-black theme, light wide titles, maize & blue accents, a 
 - Project images: put a 1200×675 `.webp` in `public/projects/` with a 640px copy named `<name>-640.webp`, then set `image: "/projects/<name>.webp"`
 - Featured projects also need `slug`, `indexLabel` (name in the index) and `field` (particle form)
 - Case study pages: add an entry to `caseStudies` and set `caseStudy` on the matching project. The page and sitemap entry are generated.
-- Hero numbers (`results`) repeat numbers from the projects, so change both
+- Featured projects use `summary` (What it is / What I did / Result); other work uses `description`
+- Highlights numbers (`highlights`) repeat numbers from the projects, so change both
 
 Other:
 - Resume: replace `public/resume.pdf`
 - Deployed URL: `site` in `astro.config.mjs`
 - Colors/fonts: `src/styles/global.css` (`:root` tokens)
-- Particle forms: `public/scripts/field.js`. Position and size are CSS variables (`--fx`, `--fy`, `--fs`) on `.field`
+- Particle forms: `public/scripts/field.js`. Position and size are CSS variables (`--fx`, `--fy`, `--fs`) on `.field`. Add `data-quiet` to text near a form to dim the particles around it

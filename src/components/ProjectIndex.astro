@@ -11,7 +11,7 @@ const { variant, current } = Astro.props;
 const onHome = variant !== "column";
 ---
 
-<nav class:list={["index", variant]} aria-label="Project index">
+<nav class:list={["index", variant]} aria-label="Project index" data-quiet={variant === "rail" ? "column" : undefined}>
   {variant !== "row" && <p class="label bracket">Index</p>}
   <ul>
     {featured.map((p) => (

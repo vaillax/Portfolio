@@ -99,9 +99,8 @@ const nextProject = projects.find((p) => p.slug === next.slug)!;
     line-height: 1.12;
   }
   .lead {
-    max-width: 56ch;
+    max-width: var(--measure);
     margin-top: 1rem;
-    color: var(--text-dim);
   }
   dl {
     display: grid;
@@ -127,33 +126,33 @@ const nextProject = projects.find((p) => p.slug === next.slug)!;
   }
   figcaption {
     margin-top: 0.75rem;
-    font-size: 0.85rem;
-    color: var(--text-faint);
+    max-width: var(--measure);
+    color: var(--text-dim);
   }
   section {
     display: grid;
     gap: 0.75rem 2rem;
     margin-top: 2rem;
     padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-strong);
   }
-  /* Small headings, so the regular weight and not the thin one. */
+  /* Under 32px, so a solid weight and not the thin one. */
   h2 {
-    font-size: 1.2rem;
-    font-weight: 420;
-    line-height: 1.35;
-    letter-spacing: -0.005em;
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: #fff;
   }
   section > div,
   ul {
     display: grid;
-    gap: 0.8rem;
-    max-width: 62ch;
-    color: var(--text-dim);
+    gap: 0.9rem;
+    max-width: var(--measure);
   }
   strong {
-    color: var(--text);
-    font-weight: 500;
+    color: #fff;
+    font-weight: 600;
   }
   .end {
     display: flex;
@@ -194,7 +193,7 @@ const nextProject = projects.find((p) => p.slug === next.slug)!;
       margin-top: 0;
     }
     section {
-      grid-template-columns: 10.5rem 1fr;
+      grid-template-columns: 12.5rem 1fr;
       margin-top: 2.5rem;
       padding-top: 1.75rem;
     }

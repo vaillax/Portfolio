@@ -22,14 +22,14 @@ const ed = about.education;
         <h3 class="label">Education:</h3>
         <div>
           <p class="school">{ed.school}</p>
-          <p class="dim">{ed.degree}</p>
+          <p>{ed.degree}</p>
           <p class="label">{ed.dates}</p>
-          <p class="dim course">{ed.coursework.join(", ")}</p>
+          <p class="course">{ed.coursework.join(", ")}</p>
         </div>
       </div>
       <div class="row">
         <h3 class="label">Awards:</h3>
-        <ul class="dim awards">{about.honors.map((h) => <li>{h}</li>)}</ul>
+        <ul class="awards">{about.honors.map((h) => <li>{h}</li>)}</ul>
       </div>
     </div>
   </div>
@@ -37,10 +37,10 @@ const ed = about.education;
 
 <style>
   .bio {
-    max-width: 46ch;
+    max-width: var(--measure);
     font-size: clamp(1.15rem, 2.1vw, 1.6rem);
     font-weight: 350;
-    line-height: 1.5;
+    line-height: 1.6;
     letter-spacing: -0.01em;
     color: var(--text);
   }
@@ -62,26 +62,22 @@ const ed = about.education;
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 1.4rem;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     text-transform: uppercase;
     letter-spacing: 0.02em;
   }
   .school {
-    font-size: 1rem;
+    font-weight: 500;
   }
-  .dim {
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: var(--text-dim);
-  }
-  p.label + .dim {
+  p.label + .course {
     margin-top: 0.6rem;
   }
   .course {
-    max-width: 70ch;
+    max-width: var(--measure);
   }
   .awards {
     display: grid;
+    max-width: var(--measure);
     gap: 0.35rem;
   }
   @media (min-width: 700px) {

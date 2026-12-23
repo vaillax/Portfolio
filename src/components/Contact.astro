@@ -28,10 +28,8 @@ const more = [
     letter-spacing: -0.035em;
   }
   .text {
-    max-width: 46ch;
+    max-width: var(--measure);
     margin-top: 1.25rem;
-    font-size: 1.08rem;
-    color: var(--text-dim);
   }
   .email {
     display: inline-block;
@@ -39,7 +37,8 @@ const more = [
     padding-bottom: 0.2rem;
     border-bottom: 1px solid var(--blue);
     font-size: clamp(1.5rem, 3.4vw, 2.4rem);
-    font-weight: 300;
+    /* The thin weight only starts where this reaches 32px. */
+    font-weight: 400;
     transition:
       color 0.2s,
       border-color 0.2s;
@@ -53,6 +52,11 @@ const more = [
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-top: 2rem;
+  }
+  @media (min-width: 942px) {
+    .email {
+      font-weight: 300;
+    }
   }
   @media (max-width: 480px) {
     .text {
@@ -69,10 +73,6 @@ const more = [
     }
     .row .btn {
       padding-inline: 0.5rem;
-    }
-    /* Under 32px the thin weight gets hard to read. */
-    .email {
-      font-weight: 400;
     }
   }
 </style>

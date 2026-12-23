@@ -205,6 +205,13 @@ glow.width = glow.height = 128;
   g.fillRect(0, 0, 128, 128);
 }
 
+// Text that may sit over or beside a form is marked data-quiet. Particles fade to QUIET around it.
+// data-quiet="column" is for fixed text: it passes over every height, so its whole column is quiet.
+const quiet = [...document.querySelectorAll("[data-quiet]")];
+const QUIET = 0.12;
+const SOFT = 56; // px over which the fade happens
+const MASK = 8; // the mask is drawn this many times smaller; it is only a soft shape
+
 class Field {
   constructor(canvas) {
     this.canvas = canvas;
@@ -245,8 +252,43 @@ class Field {
     this.canvas.width = Math.round(w * ratio);
     this.canvas.height = Math.round(h * ratio);
     this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    this.hush();
     if (!this.points) this.build();
     this.draw(reduced.matches ? STILL : this.time || STILL);
+  }
+
+  // Soft shape of the text around this canvas. draw() erases most of what is under it.
+  hush() {
+    this.mask = null;
+    const box = this.canvas.getBoundingClientRect();
+    const rects = [];
+    for (const el of quiet) {
+      const r = el.getBoundingClientRect();
+      const column = el.dataset.quiet === "column";
+      const x = r.left - box.left;
+      const y = column ? 0 : r.top - box.top;
+      const h = column ? this.h : r.height;
+      if (r.width && x < this.w + SOFT && x + r.width > -SOFT && y < this.h + SOFT && y + h > -SOFT) rects.push([x, y, r.width, h]);
+    }
+    if (!rects.length) return;
+    const mask = document.createElement("canvas");
+    mask.width = Math.ceil(this.w / MASK);
+    mask.height = Math.ceil(this.h / MASK);
+    const m = mask.getContext("2d");
+    const image = m.createImageData(mask.width, mask.height);
+    for (let j = 0, k = 3; j < mask.height; j++) {
+      for (let i = 0; i < mask.width; i++, k += 4) {
+        const px = (i + 0.5) * MASK;
+        const py = (j + 0.5) * MASK;
+        let near = SOFT;
+        for (const [x, y, w, h] of rects) {
+          near = Math.min(near, Math.hypot(Math.max(x - px, 0, px - x - w), Math.max(y - py, 0, py - y - h)));
+        }
+        image.data[k] = 255 * (1 - QUIET) * (1 - smooth(8, SOFT, near));
+      }
+    }
+    m.putImageData(image, 0, 0);
+    this.mask = mask;
   }
 
   draw(t) {
@@ -305,6 +347,11 @@ class Field {
         ctx.drawImage(glow, px - 7, py - 7, 14, 14);
       }
     }
+    if (this.mask) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = 1;
+      ctx.drawImage(this.mask, 0, 0, this.mask.width * MASK, this.mask.height * MASK);
+    }
   }
 
   step(t) {
@@ -355,6 +402,9 @@ const views = new IntersectionObserver((entries) => {
   for (const e of entries) byCanvas.get(e.target).visible = e.isIntersecting;
   update();
 });
+// Text changes size when the fonts arrive or the window changes, so the quiet areas follow it.
+const texts = new ResizeObserver(() => fields.forEach((f) => f.resize()));
+quiet.forEach((el) => texts.observe(el));
 for (const f of fields) {
   sizes.observe(f.canvas);
   views.observe(f.canvas);

@@ -20,21 +20,15 @@ const { org, role, dates, text } = Astro.props;
     border-bottom: 1px solid var(--line);
   }
   h4 {
-    font-size: 1.05rem;
-  }
-  .r {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 1.15rem;
   }
   .label {
     margin-left: 0.5rem;
     white-space: nowrap;
   }
   .t {
+    max-width: var(--measure);
     margin-top: 0.3rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--text-dim);
   }
   @media (max-width: 640px) {
     article {
