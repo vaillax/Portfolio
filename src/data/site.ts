@@ -193,7 +193,7 @@ export const projects: Project[] = [
     title: "Roblox at UM Club Website",
     kicker: "Roblox at UM · Nov 2026 – Present",
     summary: {
-      what: "Events, RSVPs, and QR-code check-in for the club, replacing a Google Form.",
+      what: "Events, RSVPs, and QR-code check-in for the club, built to replace the Google Form.",
       did: "I made the product, architecture, and security decisions and built it with AI coding tools.",
       result: "Live since November 2026, with 350+ automated tests.",
     },
@@ -329,7 +329,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "roblox-at-um",
     description:
-      "How I designed and launched a site for events, RSVPs, and QR-code check-in that replaced my club's Google Form.",
+      "How I designed and launched a site for events, RSVPs, and QR-code check-in, built to replace my club's Google Form.",
     facts: [
       { label: "Role", value: "Developer" },
       { label: "Dates", value: "Nov 2026 – Present" },
@@ -341,7 +341,7 @@ export const caseStudies: CaseStudy[] = [
         heading: "The problem",
         paragraphs: [
           "Roblox at UM is the student club I cofounded at the University of Michigan. We were using a Google Form.",
-          "This site replaces it and puts events, RSVPs, and attendance check-in in one place.",
+          "This site was built to replace it and puts events, RSVPs, and attendance check-in in one place.",
         ],
       },
       {
