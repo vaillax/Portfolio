@@ -49,11 +49,6 @@ export const highlights = [
     text: "student users of the resource site I built for oSTEM",
     href: "/#ostem-resource-hub",
   },
-  {
-    value: "100+",
-    text: "electric vehicle policy cases in the research database I built",
-    href: "/#global-ev-research",
-  },
 ];
 
 export const about = {
@@ -253,7 +248,6 @@ export const projects: Project[] = [
     summary: {
       what: "An elemental PvP game on Roblox for PC and mobile. Attack warnings match hitboxes, and there is a low-effects mode.",
       did: "I design it, write the specs, direct AI coding agents, and playtest.",
-      result: "An older version is live.",
     },
     tags: ["Roblox Studio", "Lua", "Game design"],
     slug: "shattered-reach",
@@ -293,7 +287,6 @@ export const projects: Project[] = [
     description:
       "A database of 100+ electric vehicle policy cases across 15+ countries. I built it as a student researcher and presented the findings at the 2025 UROP Symposium.",
     tags: [],
-    slug: "global-ev-research",
     image: null,
   },
   {
@@ -395,11 +388,24 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        heading: "Hardest decision",
+        paragraphs: [
+          "Instead of switching everyone off the Google Form at once, I soft-launched check-in at one event on December 10.",
+          "I wanted real members to use it before the whole club depended on it, even though that pushed the full switch to Winter 2027.",
+        ],
+      },
+      {
         heading: "The result",
         paragraphs: [
           "The site opened publicly on November 29, 2026.",
           "Check-in had a soft launch at our December 10 event, and the full launch is planned for the start of Winter 2027.",
           "It has 350+ automated tests across the end-to-end and unit suites.",
+        ],
+      },
+      {
+        heading: "What I'd do next",
+        paragraphs: [
+          "Roll check-in out to every event at the start of Winter 2027 and retire the Google Form for good.",
         ],
       },
     ],
@@ -459,10 +465,24 @@ export const caseStudies: CaseStudy[] = [
         ],
       },
       {
+        heading: "What went wrong first",
+        paragraphs: [
+          "The first drafts weren't usable as they were.",
+          "Each gift officer wanted a different format, getting n8n, Google Workspace and the AI agents to pass data reliably took the most work, and I had to adjust the design to handle donor information safely.",
+          "I standardized the requests and tightened the prompts and templates until officers could use the output.",
+        ],
+      },
+      {
         heading: "The result",
         paragraphs: [
           "10+ gift officers used the workflow. It cut their administrative and prep time by 20%, based on those surveys.",
           "The screenshot on this page shows only the structure of the workflow. I have left out donor names and data.",
+        ],
+      },
+      {
+        heading: "What I'd change",
+        paragraphs: [
+          "I'd track quality and time saved continuously, not just with surveys before and after adoption.",
         ],
       },
     ],
@@ -475,7 +495,7 @@ export const leadership = {
   feature: {
     org: "Roblox at UM",
     role: "Cofounder & VP of Strategy",
-    dates: "2025 – Present",
+    dates: "Oct 2025 – Present",
     description:
       "I cofounded Michigan's Roblox club with three other students. Some members make games, and many come for the social events. The club is independent of Roblox Corporation.",
     stats: [

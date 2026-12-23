@@ -126,6 +126,10 @@ import { nav, profile } from "../data/site";
     }
   }
   @media (max-width: 760px) {
+    /* Solid behind the buttons, so particles never show around them while scrolling. */
+    .nav {
+      background: linear-gradient(var(--bg) 80%, transparent);
+    }
     .resume {
       display: none;
     }

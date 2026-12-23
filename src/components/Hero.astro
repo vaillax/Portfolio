@@ -40,12 +40,14 @@ const [first, ...rest] = profile.name.split(" ");
   .hero {
     position: relative;
     isolation: isolate;
-    padding: 10.5rem 0 0.5rem;
+    padding: 13.25rem 0 0.5rem;
   }
+  /* Phones: a strip of fixed height, so the sphere always sits between the header and the text. */
   .field {
+    height: 19rem;
     --fx: 0.74;
-    --fy: 0.145;
-    --fs: 0.46;
+    --fy: 0.475;
+    --fs: 0.5;
   }
   .status {
     position: relative;
@@ -122,6 +124,7 @@ const [first, ...rest] = profile.name.split(" ");
       padding: 9rem 0 3rem;
     }
     .field {
+      height: 100%;
       --fx: 0.84;
       --fy: 0.4;
       --fs: 0.6;
