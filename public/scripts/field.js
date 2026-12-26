@@ -8,6 +8,9 @@ const TAU = Math.PI * 2;
 const STILL = 6; // the moment shown in the still frame
 const TONES = ["#f4f8ff", "#a9c4f5"]; // bright and soft particles, unless a form sets its own
 const MAIZE = "#ffcb05";
+const BLUE = "#2f8ae6"; // Michigan blue (#00274c) at the same hue, lifted: the real one disappears on this background
+const HOLD = 6; // seconds the hero keeps each shape
+const MOVE = 1.8; // seconds it takes to become the next one
 
 // Seeded, so a form looks the same on every visit.
 function random(seed) {
@@ -22,6 +25,11 @@ const smooth = (a, b, v) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
+const mix = (a, b, v) => a + (b - a) * v;
+const blend = (a, b, v) => {
+  const part = (hex, k) => parseInt(hex.slice(k, k + 2), 16);
+  return v <= 0 ? a : v >= 1 ? b : `rgb(${[1, 3, 5].map((k) => Math.round(mix(part(a, k), part(b, k), v)))})`;
+};
 const onSphere = (i, n) => {
   const y = 1 - (2 * (i + 0.5)) / n;
   const r = Math.sqrt(1 - y * y);
@@ -30,12 +38,15 @@ const onSphere = (i, n) => {
 };
 
 // A form calls add(x, y, z, light, driftX, driftY, driftZ, phase) for each particle, in a box of about ±1.
+// It may return a function that places particle i at time t: out is [x, y, z, light].
+// A form with a cycle opens as itself, then its particles take each of those shapes in a random order.
 const forms = {
   // Hero: a sphere with an uneven surface and loose wisps around it.
   sphere: {
     count: 9000,
     turn: 0.07,
     tilt: 0.25,
+    cycle: ["hex", "tree", "figure", "goblue"],
     build(n, rnd, add) {
       const shell = Math.floor(n * 0.8);
       for (let i = 0; i < shell; i++) {
@@ -59,6 +70,180 @@ const forms = {
         const y = Math.sin(wisp * 2.1) * 0.5 + Math.sin(u * 3 + wisp) * 0.3;
         const j = () => (rnd() + rnd() - 1) * fray;
         add(Math.cos(a) * r + j(), y + j(), Math.sin(a) * r + j(), 0.75 * (1 - u) + 0.1, 0.02, 0.03, 0.02, u * 6 + wisp);
+      }
+    },
+  },
+
+  // Hero: a ribbon of energy wound around a glowing core, with sparks leaving its edges.
+  hex: {
+    sway: 0.2,
+    tilt: 0.85, // looks into the loops, so they stay open around the core
+    core: 0.5, // size of the glow in the middle
+    build(n, rnd, add) {
+      const parts = [];
+      for (let i = 0; i < n; i++) {
+        if (rnd() < 0.09) {
+          const r = 0.17 * rnd() ** 1.5;
+          const [x, y, z] = onSphere(Math.floor(rnd() * 500), 500);
+          add(x * r, y * r, z * r, 1, x * 0.02, y * 0.02, z * 0.02, rnd() * TAU);
+          continue;
+        }
+        const spark = rnd() < 0.374; // 34% of all particles
+        const thin = !spark && rnd() < 0.12; // a second, narrow strand on the far side
+        const edge = rnd() < 0.5 ? -1 : 1;
+        // Across the ribbon: bright edges, and threads between them.
+        const v = spark || rnd() < 0.3 ? edge * (1 - rnd() * 0.05) : (Math.floor(rnd() * 11) - 5) / 5.5 + (rnd() - 0.5) * 0.07;
+        parts[i] = { spark, thin, v, u: rnd(), life: rnd(), fly: 0.12 + rnd() * 0.3, rise: (rnd() - 0.6) * 0.3, lag: (rnd() - 0.5) * 0.5 };
+        add(0, 0, 0, spark ? 1 : 0.45 + 0.55 * Math.abs(v) ** 3, 0.004, 0.004, 0.004, rnd() * TAU);
+      }
+      return (i, t, out) => {
+        if (!parts[i]) return;
+        const { spark, thin, v, u: start, life, fly, rise, lag } = parts[i];
+        const u = (start + t * (spark ? 0.012 : 0.03)) % 1;
+        const a = u * TAU * 2.2 + (thin ? Math.PI : 0) - t * 0.12;
+        const r = 0.24 + 0.36 * Math.sin(Math.PI * u) + 0.03 * Math.sin(u * 13 + t * 0.6);
+        const twist = 1.5 + 0.75 * Math.sin(u * 8 + t * 0.35); // it rocks, so its face stays in view
+        const wide = (thin ? 0.02 : 0.15) * (0.3 + 0.7 * Math.sin(Math.PI * u)) * v;
+        const age = spark ? (life + t * 0.3) % 1 : 0;
+        const away = age * fly * (v < 0 ? -1 : 1);
+        const reach = r + Math.cos(twist) * (wide + away);
+        const at = a - age * lag;
+        const x = Math.cos(at) * reach;
+        const y = 0.52 - u * 1.04 + Math.sin(twist) * (wide + away) - age * rise;
+        out[0] += x * 0.95 - y * 0.3; // the whole spiral leans
+        out[1] += x * 0.3 + y * 0.95;
+        out[2] += Math.sin(at) * reach;
+        const ends = smooth(0, 0.1, u) * smooth(1, 0.9, u);
+        out[3] *= ends * (spark ? Math.sin(Math.PI * age) : 0.62 + 0.38 * Math.sin(u * 26 - t * 1.4 + v * 2));
+      };
+    },
+  },
+
+  // Hero: a tree. Limbs fork at uneven angles and carry the leaves at their ends.
+  tree: {
+    sway: 0.3,
+    tilt: 0.05,
+    build(n, rnd, add) {
+      const jitter = (s) => (rnd() + rnd() - 1) * s;
+      const wood = [];
+      const tips = [];
+      const grow = (x, y, z, lean, side, long, wide, level) => {
+        // Each limb is a few short pieces that wander, so nothing is straight.
+        for (let k = 0; k < 4; k++) {
+          lean += jitter(0.16);
+          side += jitter(0.2);
+          const to = [x + (Math.sin(lean) * long) / 4, y - (Math.cos(lean) * Math.cos(side) * long) / 4, z + (Math.sin(side) * long) / 4];
+          wood.push([[x, y, z], to, wide * (1 - k * 0.09), wide * (1 - (k + 1) * 0.09)]);
+          [x, y, z] = to;
+          if (level > 2) tips.push([x, y, z]);
+          if (level === 1 && k === 2) grow(x, y, z, lean - 0.95, side + 0.3, long * 0.62, wide * 0.4, 2);
+        }
+        if (level > 4) return;
+        const forks = level < 3 ? 3 : 2;
+        for (let k = 0; k < forks; k++) {
+          const open = (k / (forks - 1) - 0.5) * 1.35 + jitter(0.3);
+          grow(x, y, z, lean * 0.75 + open, side * 0.6 + jitter(0.9), long * (0.6 + rnd() * 0.2), wide * 0.58, level + 1);
+        }
+      };
+      grow(0.03, 0.84, 0, -0.06, 0, 0.62, 0.075, 1);
+      for (const [x, z] of [[-0.24, 0.05], [0.2, 0.1], [0.08, -0.2], [-0.1, -0.15]]) wood.push([[x, 0.88, z], [0.02, 0.7, 0], 0.012, 0.05]);
+      let sum = 0;
+      const ends = wood.map(([p, q, a, b]) => (sum += Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) * (a + b + 0.012)));
+      for (let i = 0; i < n; i++) {
+        if (rnd() < 0.36) {
+          const at = rnd() * sum;
+          const [p, q, from, to] = wood[ends.findIndex((e) => e >= at)];
+          const u = rnd();
+          const a = rnd() * TAU;
+          const r = mix(from, to, u) * Math.sqrt(rnd());
+          add(mix(p[0], q[0], u) + Math.cos(a) * r, mix(p[1], q[1], u), mix(p[2], q[2], u) + Math.sin(a) * r, 0.62 - Math.cos(a) * 0.28, 0.003, 0, 0, 0);
+        } else {
+          const [x, y, z] = tips[Math.floor(rnd() * tips.length)];
+          const [dx, dy, dz] = [jitter(0.13), jitter(0.1), jitter(0.13)];
+          // Leaves on the upper left of a clump catch the light.
+          add(x + dx, y + dy, z + dz, Math.min(1, Math.max(0.16, 0.5 - dy * 4.5 - dx * 2)), 0.012, 0.007, 0.01, x * 4 + y * 3 + rnd());
+        }
+      }
+    },
+  },
+
+  // Hero: a plain figure made of boxes, waving.
+  figure: {
+    sway: 0.2,
+    yaw: -0.38,
+    tilt: 0.14,
+    build(n, rnd, add) {
+      // [middle x, y, z; half width, height, depth]. The last box is the raised arm, hung from its shoulder.
+      const boxes = [
+        [0, -0.6, 0, 0.18, 0.17, 0.17], [0, -0.13, 0, 0.25, 0.27, 0.13], [-0.13, 0.46, 0, 0.115, 0.29, 0.12],
+        [0.13, 0.46, 0, 0.115, 0.29, 0.12], [-0.375, -0.12, 0, 0.1, 0.27, 0.11], [0, -0.23, 0, 0.1, 0.27, 0.11],
+      ];
+      const arm = boxes.length - 1;
+      // Only the sides that can face the viewer: front, top, left, right.
+      const sides = boxes.flatMap(([, , , w, h, d], b) => [[b, 0, w * h], [b, 1, w * d], [b, 2, h * d], [b, 3, h * d]]);
+      const total = sides.reduce((sum, s) => sum + s[2], 0);
+      const waving = [];
+      for (let i = 0; i < n; i++) {
+        let at = rnd() * total;
+        const [b, side] = sides.find((s) => (at -= s[2]) <= 0) || sides[0];
+        const [x, y, z, w, h, d] = boxes[b];
+        const eye = b === 0 && side === 0 && rnd() < 0.4;
+        const rim = eye || rnd() < 0.34;
+        let p = rnd() * 2 - 1;
+        let q = rnd() * 2 - 1;
+        if (eye) [p, q] = [Math.sign(p) * 0.4 + p * 0.13, q * 0.24 - 0.05];
+        else if (rim && rnd() < 0.5) p = Math.sign(p) * (1 - rnd() * 0.03);
+        else if (rim) q = Math.sign(q) * (1 - rnd() * 0.03);
+        const spot = side === 0 ? [p * w, q * h, -d] : side === 1 ? [p * w, -h, q * d] : [side === 2 ? -w : w, p * h, q * d];
+        const light = rim ? 1 : [0.62, 0.8, 0.3, 0.3][side];
+        if (b === arm) waving[i] = [spot[0] + x, spot[1] + y, spot[2] + z];
+        add(b === arm ? 0 : spot[0] + x, b === arm ? 0 : spot[1] + y, b === arm ? 0 : spot[2] + z, light, 0, 0.006, 0, 0);
+      }
+      return (i, t, out) => {
+        const p = waving[i];
+        if (!p) return;
+        const a = 0.5 + Math.sin(t * 2.4) * 0.2;
+        out[0] += 0.33 + p[0] * Math.cos(a) - p[1] * Math.sin(a);
+        out[1] += -0.26 + p[0] * Math.sin(a) + p[1] * Math.cos(a);
+        out[2] += p[2];
+      };
+    },
+  },
+
+  // Hero: GO BLUE, sampled from the site's display font. The upper word is maize and the lower one blue.
+  goblue: {
+    sway: 0.06,
+    tilt: 0,
+    team: true,
+    font: '800 expanded 150px "Archivo Variable"',
+    build(n, rnd, add) {
+      const c = document.createElement("canvas");
+      c.width = 640;
+      c.height = 280;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.font = this.font;
+      g.textAlign = "center";
+      g.fillText("GO", 320, 126);
+      g.fillText("BLUE", 320, 262);
+      const { data } = g.getImageData(0, 0, c.width, c.height);
+      const ink = (x, y) => data[(y * c.width + x) * 4 + 3] > 127;
+      const fill = [];
+      const rim = [];
+      for (let y = 2; y < c.height - 2; y++) {
+        for (let x = 2; x < c.width - 2; x++) {
+          if (!ink(x, y)) continue;
+          fill.push([x, y]);
+          if (!ink(x - 2, y) || !ink(x + 2, y) || !ink(x, y - 2) || !ink(x, y + 2)) rim.push([x, y]);
+        }
+      }
+      // Some privacy settings return noise in place of the pixels. Then this shape is left out.
+      if (!rim.length || fill.length > c.width * c.height * 0.6) return false;
+      const wide = g.measureText("BLUE").width / 2 / 0.74;
+      for (let i = 0; i < n; i++) {
+        const edge = rnd() < 0.36;
+        const from = edge ? rim : fill;
+        const [x, y] = from[Math.floor(rnd() * from.length)];
+        add((x + rnd() - 320) / wide, (y + rnd() - 141) / wide, (rnd() - 0.5) * 0.06 - 0.56, edge ? 1 : 0.85, 0.003, 0.003, 0.02, x * 0.02);
       }
     },
   },
@@ -271,17 +456,20 @@ const forms = {
 };
 
 // Soft round glow, drawn once and reused for the fog and the brightest particles.
-const glow = document.createElement("canvas");
-glow.width = glow.height = 128;
-{
-  const g = glow.getContext("2d");
+function halo(inner, middle, outer) {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d");
   const fade = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  fade.addColorStop(0, "rgba(176,200,240,1)");
-  fade.addColorStop(0.35, "rgba(140,170,220,0.32)");
-  fade.addColorStop(1, "rgba(110,140,200,0)");
+  fade.addColorStop(0, `rgba(${inner},1)`);
+  fade.addColorStop(0.35, `rgba(${middle},0.32)`);
+  fade.addColorStop(1, `rgba(${outer},0)`);
   g.fillStyle = fade;
   g.fillRect(0, 0, 128, 128);
+  return c;
 }
+const glow = halo("176,200,240", "140,170,220", "110,140,200");
+const maizeGlow = halo("255,203,5", "255,190,5", "255,180,5");
 
 // Text that may sit over or beside a form is marked data-quiet. Particles fade to QUIET around it.
 // data-quiet="column" is for fixed text: it passes over every height, so its whole column is quiet.
@@ -299,6 +487,66 @@ class Field {
     this.cost = 0;
     this.lean = [0, 0]; // eased cursor position, -1 to 1
     this.pull = 0;
+    this.to = null; // the shape the particles are moving into
+    this.held = 0; // seconds since the last shape arrived, or since they left it
+    this.queue = [];
+    this.made = {};
+    this.fit = [0, 0, 1];
+  }
+
+  // Sets the hero's other shapes up, one at a time, just before each is needed.
+  shape(name) {
+    if (name === this.canvas.dataset.field) return this.base;
+    if (name in this.made) return this.made[name];
+    const form = forms[name];
+    if (form.font && !this.font) {
+      this.font = "loading";
+      const done = () => (this.font = "done");
+      document.fonts.load(form.font, "GO BLUE").then(done, done);
+    }
+    if (form.font && this.font !== "done") return null;
+    const points = [];
+    const move = form.build(this.solid, random(name.length * 977), (...p) => points.push(p));
+    return (this.made[name] = move === false ? false : { form, points, move });
+  }
+
+  // Every shape once in a random order, then back to the first one.
+  cycle(dt) {
+    const { cycle } = this.form;
+    if (!cycle) return;
+    this.held += dt;
+    if (this.to) {
+      if (this.held < MOVE) return;
+      this.from = this.to;
+      this.to = null;
+      this.held = 0;
+    }
+    if (!this.queue.length) {
+      const round = [...cycle];
+      for (let i = round.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [round[i], round[j]] = [round[j], round[i]];
+      }
+      if (round[0] === this.ended) round.push(round.shift()); // a round never opens with the shape that closed the last one
+      this.ended = round.at(-1);
+      this.queue = [...round, this.canvas.dataset.field];
+    }
+    if (this.held < 1) return;
+    const next = this.shape(this.queue[0]);
+    if (next === false) this.queue.shift();
+    else if (next && this.held >= HOLD) {
+      this.to = next;
+      this.queue.shift();
+      this.held = 0;
+    }
+  }
+
+  // Back to the first shape, as on arrival.
+  reset() {
+    this.from = this.base;
+    this.to = null;
+    this.held = 0;
+    this.queue = [];
   }
 
   build() {
@@ -306,13 +554,14 @@ class Field {
     const dust = Math.round(total * 0.05);
     const rnd = random(this.canvas.dataset.field.length * 977);
     const points = [];
-    this.move = this.form.build(total, rnd, (...p) => points.push([...p, rnd()]));
+    const move = this.form.build(total, rnd, (...p) => points.push([...p, rnd()]));
     this.solid = points.length;
     for (let i = 0; i < dust; i++) {
       const p = () => (rnd() - 0.5) * 3.4;
       points.push([p(), p(), p(), 0.25, 0.05, 0.08, 0.05, rnd() * TAU, rnd()]);
     }
     this.points = points;
+    this.base = this.from = { form: this.form, points, move };
     this.keep = 1;
   }
 
@@ -348,6 +597,7 @@ class Field {
       const h = column ? this.h : r.height;
       if (r.width && x < this.w + SOFT && x + r.width > -SOFT && y < this.h + SOFT && y + h > -SOFT) rects.push([x, y, r.width, h]);
     }
+    this.fit = this.room(rects);
     if (!rects.length) return;
     const mask = document.createElement("canvas");
     mask.width = Math.ceil(this.w / MASK);
@@ -369,10 +619,58 @@ class Field {
     this.mask = mask;
   }
 
+  // The hero's other shapes need all their parts visible, so they shift and shrink to stay clear of text and edges.
+  room(rects) {
+    const { w, h, cx, cy } = this;
+    const half = this.size * 0.86;
+    let [left, right, top, bottom] = [24, w - 24, Math.min(64, cy - half), h];
+    for (const [x, y, rw, rh] of rects) {
+      if (y < cy && y + rh > cy) {
+        if (x + rw < cx) left = Math.max(left, x + rw + 28);
+        else if (x > cx) right = Math.min(right, x - 28);
+      } else if (y > cy && x < cx + half && x + rw > cx - half) bottom = Math.min(bottom, y - 16);
+    }
+    const scale = Math.max(0.5, Math.min(1, (right - left) / 2 / half, (bottom - top) / 2 / half));
+    const r = half * scale;
+    const clamp = (v, a, b) => (a > b ? (a + b) / 2 : Math.min(b, Math.max(a, v)));
+    return [clamp(cx, left + r, right - r) - cx, clamp(cy, top + r, bottom - r) - cy, scale];
+  }
+
+  // How a shape is turned at time t: sine and cosine of both angles.
+  spin(form, t) {
+    const ry = (form.yaw || 0) + (form.turn ? t * form.turn : Math.sin(t * 0.2) * form.sway) + this.lean[0] * 0.16;
+    const rx = form.tilt + this.lean[1] * 0.1;
+    return [Math.sin(ry), Math.cos(ry), Math.sin(rx), Math.cos(rx)];
+  }
+
+  // Puts particle i of a shape in out: x, y and z as seen by the viewer, then light.
+  place({ points, move }, spin, i, t, out) {
+    const p = points[i];
+    const wave = Math.sin(t * 0.5 + p[7]);
+    out[0] = p[0] + p[4] * wave;
+    out[1] = p[1] + p[5] * wave;
+    out[2] = p[2] + p[6] * wave;
+    out[3] = p[3];
+    if (move && i < this.solid) move(i, t, out);
+    const x = out[0] * spin[1] + out[2] * spin[0];
+    const z = out[2] * spin[1] - out[0] * spin[0];
+    const y = out[1];
+    out[0] = x;
+    out[1] = y * spin[3] - z * spin[2];
+    out[2] = y * spin[2] + z * spin[3];
+  }
+
   draw(t) {
     if (!this.w) return;
     this.time = t;
-    const { ctx, w, h, cx, cy, size, form, points, move, lean } = this;
+    const { ctx, w, h, form, points, base, from, to } = this;
+    const gone = to ? Math.min(1, this.held / MOVE) : 0;
+    // 0 to 1 for a trait that one shape has and the other may not.
+    const share = (has) => mix(has(from) ? 1 : 0, has(to || from) ? 1 : 0, smooth(0, 1, gone));
+    const fitted = share((s) => s !== base);
+    const cx = this.cx + this.fit[0] * fitted;
+    const cy = this.cy + this.fit[1] * fitted;
+    const size = this.size * mix(1, this.fit[2], fitted);
     const { tones: [bright, soft] = TONES, warm = 0, flare } = form;
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
@@ -388,24 +686,34 @@ class Field {
       ctx.drawImage(glow, cx - r, cy + flare[0] * size - r, r * 2, r * 2);
     }
 
-    const ry = (form.yaw || 0) + (form.turn ? t * form.turn : Math.sin(t * 0.2) * form.sway) + lean[0] * 0.16;
-    const rx = form.tilt + lean[1] * 0.1;
-    const [sy, cyaw, sx, cx2] = [Math.sin(ry), Math.cos(ry), Math.sin(rx), Math.cos(rx)];
+    const core = share((s) => s.form.core);
+    if (core) {
+      const r = forms.hex.core * size;
+      ctx.globalAlpha = 0.8 * core;
+      ctx.drawImage(glow, cx - r, cy - r, r * 2, r * 2);
+    }
+    const team = share((s) => s.form.team);
+    const words = team ? (from.form.team ? from : to).points : null;
+    const tones = [bright, soft, blend(bright, MAIZE, team), blend(soft, MAIZE, team), blend(bright, BLUE, team), blend(soft, BLUE, team)];
+    const spins = [base, from, to || from].map((s) => this.spin(s.form, t));
+    // Overlapping particles add up to a brighter colour. The team colours would turn yellow and cyan, so they cover each other.
+    if (team > 0.5) ctx.globalCompositeOperation = "source-over";
     const reach = 170 * 170;
-    const out = [0, 0, 0];
+    const out = [0, 0, 0, 0];
+    const end = [0, 0, 0, 0];
     for (let i = 0; i < points.length; i++) {
       const p = points[i];
       const solid = i < this.solid;
       if (solid && p[8] > this.keep) continue;
-      const wave = Math.sin(t * 0.5 + p[7]);
-      out[0] = p[0] + p[4] * wave;
-      out[1] = p[1] + p[5] * wave;
-      out[2] = p[2] + p[6] * wave;
-      if (solid && move) move(i, t, out);
-      const x = out[0] * cyaw + out[2] * sy;
-      const z0 = out[2] * cyaw - out[0] * sy;
-      const y = out[1] * cx2 - z0 * sx;
-      const z = out[1] * sx + z0 * cx2;
+      this.place(solid ? from : base, spins[solid ? 1 : 0], i, t, out);
+      if (solid && to) {
+        // Particles leave a little apart from each other and swing outward on the way.
+        const u = smooth(0, 1, gone * 1.25 - ((i * 0.618) % 1) * 0.25);
+        const swing = 1 + 0.3 * Math.sin(Math.PI * u);
+        this.place(to, spins[2], i, t, end);
+        for (let k = 0; k < 4; k++) out[k] = mix(out[k], end[k], u) * (k < 3 ? swing : 1);
+      }
+      const [x, y, z, light] = out;
       const depth = 1 / (1 + z * 0.28);
       let px = cx + x * size * depth;
       let py = cy + y * size * depth;
@@ -421,14 +729,18 @@ class Field {
       }
       const edge = Math.min(px, w - px, py, h - py) / 70;
       if (edge <= 0) continue;
-      const alpha = p[3] * Math.min(1, edge) * Math.max(0.14, Math.min(1, 0.72 - z * 0.5));
+      const alpha = light * Math.min(1, edge) * Math.max(0.14, Math.min(1, 0.72 - z * 0.5));
       const s = (i < warm ? 2.2 : 0.75 + p[8] * p[8] * 1.35) * depth;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = i < warm ? MAIZE : p[8] > 0.45 ? bright : soft;
+      const blue = team && (solid ? words[i] : p)[1] > 0;
+      ctx.fillStyle = i < warm ? MAIZE : tones[(p[8] > 0.45 ? 0 : 1) + (team ? (blue ? 4 : 2) : 0)];
       ctx.fillRect(px, py, s, s);
       if (solid && alpha > 0.35 && i % 9 === 0) {
-        ctx.globalAlpha = alpha * 0.3;
-        ctx.drawImage(glow, px - 7, py - 7, 14, 14);
+        const warmth = team && !blue ? team : 0;
+        ctx.globalAlpha = alpha * 0.3 * (1 - warmth);
+        if (warmth < 1) ctx.drawImage(glow, px - 7, py - 7, 14, 14);
+        ctx.globalAlpha = alpha * 0.3 * warmth;
+        if (warmth) ctx.drawImage(maizeGlow, px - 7, py - 7, 14, 14);
       }
     }
     if (this.mask) {
@@ -445,6 +757,7 @@ class Field {
     const ly = this.over ? (this.my / this.h) * 2 - 1 : 0;
     this.lean[0] += (lx - this.lean[0]) * 0.03;
     this.lean[1] += (ly - this.lean[1]) * 0.03;
+    this.cycle(Math.min(0.05, Math.max(0, t - this.time))); // time off screen does not count
     const start = performance.now();
     this.draw(t);
     // Slow device: thin the field out until a frame is cheap again.
@@ -496,7 +809,11 @@ for (const f of fields) {
 document.addEventListener("visibilitychange", update);
 reduced.addEventListener("change", () => {
   update();
-  if (reduced.matches) fields.forEach((f) => f.draw(STILL));
+  if (!reduced.matches) return;
+  for (const f of fields) {
+    f.reset();
+    f.draw(STILL);
+  }
 });
 
 if (cursor) {
