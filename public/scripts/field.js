@@ -5,6 +5,7 @@ const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.documentElement;
 const cursor = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const phone = window.matchMedia("(max-width: 760px)").matches;
+const narrow = window.matchMedia("(max-width: 1079px)").matches; // less room around the hero, so its fades are shorter
 const TAU = Math.PI * 2;
 const STILL = 6; // the moment shown in the still frame
 const TONES = ["#f4f8ff", "#a9c4f5"]; // bright and soft particles, unless a form sets its own
@@ -524,7 +525,8 @@ const maizeGlow = halo("255,203,5", "255,190,5", "255,180,5");
 // data-quiet="column" is for fixed text: it passes over every height, so its whole column is quiet.
 const quiet = [...document.querySelectorAll("[data-quiet]")];
 const QUIET = 0.12;
-const SOFT = 56; // px over which the fade happens
+const SOFT = narrow ? 28 : 56; // px over which the fade happens
+const EDGE = narrow ? 24 : 70; // px over which a shape fades at the canvas edge
 const MASK = 8; // the mask is drawn this many times smaller; it is only a soft shape
 
 class Field {
@@ -672,7 +674,7 @@ class Field {
   room(rects) {
     const { w, h, cx, cy } = this;
     const half = this.size * 0.86;
-    let [left, right, top, bottom] = [24, w - 24, Math.min(64, cy - half), h];
+    let [left, right, top, bottom] = [24, w - (narrow ? 44 : 24), Math.min(64, cy - half), h];
     for (const [x, y, rw, rh] of rects) {
       if (y < cy && y + rh > cy) {
         if (x + rw < cx) left = Math.max(left, x + rw + 28);
@@ -780,7 +782,7 @@ class Field {
           py += dy * f;
         }
       }
-      const edge = Math.min(px, w - px, py, h - py) / 70;
+      const edge = Math.min(px, w - px, py, h - py) / (solid ? EDGE : 70);
       if (edge <= 0) continue;
       const alpha = light * Math.min(1, edge) * Math.max(0.14, Math.min(1, 0.72 - z * 0.5));
       const s = (i < warm ? 2.2 : 0.75 + p[8] * p[8] * 1.35) * depth;

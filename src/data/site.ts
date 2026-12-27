@@ -36,7 +36,7 @@ export const nav = [
 export const highlights = [
   {
     value: "20%",
-    text: "less admin and prep time for gift officers using my AI workflow",
+    text: "less admin and prep time for gift officers using my AI workflow, measured with before-and-after time-use surveys",
     href: "/projects/ross-ai-agent/",
   },
   {
@@ -117,7 +117,7 @@ export const experience: Job[] = [
     more: { label: "Read the case study", href: "/projects/ross-ai-agent/" },
     bullets: [
       "Built an n8n workflow connecting Google Workspace and OpenAI agents, used by 10+ gift officers.",
-      "Cut their administrative and prep time by 20%, measured with surveys before and after adoption.",
+      "Cut their administrative and prep time by 20%, measured with time-use surveys sent before I started the project and after I finished.",
     ],
   },
   {
@@ -208,7 +208,7 @@ export const projects: Project[] = [
     field: "code",
     image: "/projects/roblox-at-um.webp",
     imageAlt:
-      "Home page of the Roblox at UM club website, with Join the club and View Events buttons above an Upcoming Events list.",
+      "Home page of the Roblox at UM club website, signed out, with Join and View Events buttons above a Latest Event section.",
     caseStudy: "/projects/roblox-at-um/",
     links: [{ label: "Live site", href: "https://robloxatum.vercel.app" }],
     featured: true,
@@ -219,7 +219,8 @@ export const projects: Project[] = [
     summary: {
       what: "An n8n workflow with OpenAI agents that handles research briefs, contact reports, event prep, follow-up emails, and discovery outreach.",
       did: "As a Development Summer Intern (D-SIP) in the Office of Advancement (fundraising), I turned staff needs into requirements, built it, and documented it.",
-      result: "10+ gift officers used it, and it cut their admin and prep time by 20%.",
+      result:
+        "10+ gift officers used it, and it cut their admin and prep time by 20%, measured with before-and-after time-use surveys.",
     },
     tags: ["n8n", "OpenAI agents", "Google Workspace"],
     slug: "ross-ai-agent",
@@ -268,6 +269,14 @@ export const projects: Project[] = [
     imageAlt:
       "Shattered Reach lobby island in Roblox Studio: a broken stone arch with a glowing crystal, between the Rewards and Elements stations, with a floating island in the sky behind it.",
     featured: true,
+  },
+  {
+    title: "SignalSentinel",
+    kicker: "TAP capstone · Jan 2026 – Aug 2026",
+    description:
+      "A prototype AI agent for broadcast quality control, built with my team in a technology apprenticeship program. It watches live video feeds for freezes and signal loss, and escalates alerts from an ops channel message to a text to a spoken intercom warning. I designed the UI and gave the pitch. Our team won 1st place.",
+    tags: [],
+    image: null,
   },
   {
     title: "Out in STEM Resource Hub",
@@ -446,7 +455,7 @@ export const caseStudies: CaseStudy[] = [
           { title: "Interactions.", text: "Creates a Google Doc, updates it, and sends an email." },
           { title: "Event brief.", text: "Follows the same steps as interactions, with its own model step." },
           { title: "Follow-up.", text: "Passes the model's text to an email step." },
-          { title: "Discovery.", text: "Handles discovery outreach requests." },
+          { title: "Discovery.", text: "Researches a person before a first meeting: their background and relevant recent news and updates, so the gift officer is prepared." },
         ],
       },
       {
@@ -462,7 +471,7 @@ export const caseStudies: CaseStudy[] = [
           },
           {
             title: "Measure before and after.",
-            text: "Gift officers were surveyed before they adopted the workflow and again afterward. The time savings below come from comparing the two.",
+            text: "A time-use survey went to the gift officers before I started the project, and another went out after I finished. The time savings below come from comparing the two.",
           },
         ],
       },
@@ -477,7 +486,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "The result",
         paragraphs: [
-          "10+ gift officers used the workflow. It cut their administrative and prep time by 20%, based on those surveys.",
+          "10+ gift officers used the workflow. It cut their administrative and prep time by 20%, based on the time-use surveys before and after the project.",
           "The screenshot on this page shows only the structure of the workflow. I have left out donor names and data.",
         ],
       },

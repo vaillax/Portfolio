@@ -44,14 +44,14 @@ const [first, ...rest] = profile.name.split(" ");
   .hero {
     position: relative;
     isolation: isolate;
-    padding: 13.25rem 0 0.5rem;
+    padding: 16rem 0 0.5rem;
   }
-  /* Phones: a strip of fixed height, so the sphere always sits between the header and the text. */
+  /* Phones: a strip of fixed height, so the whole shape sits centred between the header and the text. */
   .field {
-    height: 19rem;
-    --fx: 0.74;
-    --fy: 0.475;
-    --fs: 0.5;
+    height: 20rem;
+    --fx: 0.5;
+    --fy: 0.465;
+    --fs: 0.575;
   }
   .status {
     position: relative;
@@ -123,9 +123,7 @@ const [first, ...rest] = profile.name.split(" ");
     display: none;
   }
   .motion {
-    position: absolute;
-    top: 5rem;
-    left: var(--gutter);
+    margin-top: 0.5rem;
     min-height: 2.75rem;
     padding: 0;
     background: none;
@@ -156,24 +154,18 @@ const [first, ...rest] = profile.name.split(" ");
     }
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 720px) {
     .hero {
       padding: 9rem 0 3rem;
     }
     .field {
       height: 100%;
-      --fx: 0.84;
+      --fx: 0.82;
       --fy: 0.4;
-      --fs: 0.6;
+      --fs: 0.36;
     }
     .copy {
       max-width: 30rem;
-    }
-    .motion {
-      top: auto;
-      bottom: 2.5rem;
-      left: auto;
-      right: var(--gutter);
     }
     .actions {
       grid-template-columns: repeat(3, auto);
@@ -183,6 +175,13 @@ const [first, ...rest] = profile.name.split(" ");
     .actions .btn {
       grid-column: 1 / -1;
       justify-self: start;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .field {
+      --fx: 0.8;
+      --fs: 0.55;
     }
   }
 
@@ -218,7 +217,7 @@ const [first, ...rest] = profile.name.split(" ");
       margin-bottom: 0.75rem;
     }
     .motion {
-      position: static;
+      margin-top: 0;
     }
     .scroll {
       display: block;
