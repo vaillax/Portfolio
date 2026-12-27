@@ -1,12 +1,20 @@
 ---
 import { nav, profile } from "../data/site";
+
+// The pause button is in the hero, so on other pages the cursor stops by itself.
+const brief = Astro.url.pathname !== "/";
 ---
 
 <header class="nav" id="nav">
   <div class="inner">
     <a href="/#top" class="logo mono" aria-label={`~/${profile.handle}, home`}>
-      <span class="prompt">~/</span>{profile.handle}<span class="caret">_</span>
+      <span class="prompt">~/</span>{profile.handle}<span class:list={["caret", { brief }]}>_</span>
     </a>
+
+    <!-- Before the menu, so Tab goes from the button into the open menu. -->
+    <button class="toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
 
     <nav id="menu" aria-label="Primary">
       <ul>
@@ -26,10 +34,6 @@ import { nav, profile } from "../data/site";
     <a href={profile.resume} class="label resume" target="_blank" rel="noopener">Resume</a>
     <!-- Outside the menu so it stays one tap away on phones. -->
     <a href="/#contact" class="btn touch">Get in touch</a>
-
-    <button class="toggle" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
-      <span></span><span></span>
-    </button>
   </div>
 </header>
 
@@ -69,6 +73,12 @@ import { nav, profile } from "../data/site";
   .caret {
     color: var(--maize);
     animation: blink 1.1s steps(1) infinite;
+  }
+  .caret.brief {
+    animation-iteration-count: 4; /* 4.4 seconds */
+  }
+  :global(.paused) .caret {
+    animation: none;
   }
   @keyframes blink {
     50% {
@@ -147,6 +157,7 @@ import { nav, profile } from "../data/site";
       display: grid;
       gap: 6px;
       place-content: center;
+      order: 1; /* shown last, though it comes before the menu */
       width: 44px;
       height: 44px;
       margin-right: -10px;

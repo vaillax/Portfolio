@@ -1,8 +1,14 @@
 ---
 import { profile } from "../data/site";
+
+interface Props {
+  /** For pages without the fixed index on the left: lines up with the page edge. */
+  flush?: boolean;
+}
+const { flush = false } = Astro.props;
 ---
 
-<footer>
+<footer class:list={{ flush }}>
   <div class="container">
     <div class="label in">
       <span>© {new Date().getFullYear()} {profile.name}</span>
@@ -12,6 +18,9 @@ import { profile } from "../data/site";
 </footer>
 
 <style>
+  .flush {
+    --rail: 0rem;
+  }
   .in {
     display: flex;
     flex-wrap: wrap;

@@ -118,6 +118,13 @@ ol {
   list-style: none;
 }
 
+/* No single words left alone on a last line. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 /* ── type ─────────────────────────────── */
 h1,
 h2,

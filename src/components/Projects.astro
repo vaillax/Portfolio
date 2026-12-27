@@ -49,8 +49,8 @@ const others = projects.filter((p) => !p.hidden && !p.featured);
           {(p.caseStudy || p.links?.length) && (
             <div class="links">
               {p.caseStudy && (
-                <a href={p.caseStudy} class="link" aria-label={`View project: ${p.title}`}>
-                  <span aria-hidden="true">→</span> View project
+                <a href={p.caseStudy} class="link" aria-label={`Read the case study: ${p.title}`}>
+                  <span aria-hidden="true">→</span> Read the case study
                 </a>
               )}
               {p.links?.map((l) => (

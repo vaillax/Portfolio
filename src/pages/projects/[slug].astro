@@ -22,7 +22,7 @@ const nextProject = projects.find((p) => p.slug === next.slug)!;
     <article class="page">
       <div class="intro">
         <ProjectIndex variant="column" current={study.slug} />
-        <a class="link back" href={`/#${study.slug}`}><span aria-hidden="true">←</span> To index</a>
+        <a class="link back" href={`/#${study.slug}`}><span aria-hidden="true">←</span> Back to projects</a>
         <h1>{project.title}</h1>
         <p class="lead">{study.description}</p>
 
@@ -81,7 +81,7 @@ const nextProject = projects.find((p) => p.slug === next.slug)!;
       </div>
     </article>
   </main>
-  <Footer />
+  <Footer flush />
 </Base>
 
 <style>

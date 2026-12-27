@@ -2,6 +2,7 @@
 // CSS places the form inside its canvas: --fx/--fy (centre, 0–1) and --fs (size, 0–1).
 // Pauses off screen and in hidden tabs. Reduced motion gets a single still frame.
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const root = document.documentElement;
 const cursor = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const phone = window.matchMedia("(max-width: 760px)").matches;
 const TAU = Math.PI * 2;
@@ -9,6 +10,7 @@ const STILL = 6; // the moment shown in the still frame
 const TONES = ["#f4f8ff", "#a9c4f5"]; // bright and soft particles, unless a form sets its own
 const MAIZE = "#ffcb05";
 const BLUE = "#2f8ae6"; // Michigan blue (#00274c) at the same hue, lifted: the real one disappears on this background
+const GROUND = ["#7ccf63", "#c58a55"]; // grass and dirt of the hero's island
 const HOLD = 6; // seconds the hero keeps each shape
 const MOVE = 1.8; // seconds it takes to become the next one
 
@@ -28,7 +30,7 @@ const smooth = (a, b, v) => {
 const mix = (a, b, v) => a + (b - a) * v;
 const blend = (a, b, v) => {
   const part = (hex, k) => parseInt(hex.slice(k, k + 2), 16);
-  return v <= 0 ? a : v >= 1 ? b : `rgb(${[1, 3, 5].map((k) => Math.round(mix(part(a, k), part(b, k), v)))})`;
+  return v <= 0 ? a : v >= 1 ? b : `#${[1, 3, 5].map((k) => Math.round(mix(part(a, k), part(b, k), v)).toString(16).padStart(2, "0")).join("")}`;
 };
 const onSphere = (i, n) => {
   const y = 1 - (2 * (i + 0.5)) / n;
@@ -167,44 +169,91 @@ const forms = {
     },
   },
 
-  // Hero: a plain figure made of boxes, waving.
+  // Hero: a plain block avatar waving on a small floating island of cubes. Both bob as one piece.
   figure: {
     sway: 0.2,
     yaw: -0.38,
-    tilt: 0.14,
+    tilt: 0.2,
     build(n, rnd, add) {
-      // [middle x, y, z; half width, height, depth]. The last box is the raised arm, hung from its shoulder.
-      const boxes = [
-        [0, -0.6, 0, 0.18, 0.17, 0.17], [0, -0.13, 0, 0.25, 0.27, 0.13], [-0.13, 0.46, 0, 0.115, 0.29, 0.12],
-        [0.13, 0.46, 0, 0.115, 0.29, 0.12], [-0.375, -0.12, 0, 0.1, 0.27, 0.11], [0, -0.23, 0, 0.1, 0.27, 0.11],
+      const S = 0.094; // half a stud. The body keeps block-avatar proportions: torso 2x2x1, limbs 1x2x1
+      const C = 0.12; // width of an island cube
+      const X = 0.14; // the figure stands right of the middle, which leaves room for the tree
+      const G = 0.2; // height of the ground
+      const faces = [];
+      // One box: [middle x, y, z], [half width, height, depth]. Only sides that can face the viewer: front, top, left, right.
+      const box = (at, [w, h, d], tint, dense, rim, open = [1, 1, 1, 1], arm = false) =>
+        [w * h, w * d, h * d, h * d].forEach((area, side) => open[side] && faces.push({ at, half: [w, h, d], side, tint, rim, arm, weight: area * dense }));
+
+      box([X, G - 6 * S, 0], [2 * S, 2 * S, S], 0, 1, 0.34);
+      for (const x of [-S, S]) box([X + x, G - 2 * S, 0], [S, 2 * S, S], 0, 1, 0.34);
+      box([X - 3 * S, G - 6 * S, 0], [S, 2 * S, S], 0, 1, 0.34);
+      box([0, -S, 0], [S, 2 * S, S], 0, 1, 0.34, undefined, true); // the raised arm, hung from its shoulder
+      const head = { x: X, y: G - 9.25 * S, r: 1.22 * S, h: 1.2 * S };
+      faces.push({ head, tint: 0, weight: 7.5 * S * S });
+
+      // The island, as cells: [column, row, depth]. Row 0 is grass, the rows below are dirt and taper.
+      const cells = new Set();
+      const rows = [
+        [-4, 4, -2, 2], // grass: first and last column, then front and back
+        [-3, 4, -2, 1],
+        [-2, 2, -1, 1],
+        [-1, 1, -1, 0],
       ];
-      const arm = boxes.length - 1;
-      // Only the sides that can face the viewer: front, top, left, right.
-      const sides = boxes.flatMap(([, , , w, h, d], b) => [[b, 0, w * h], [b, 1, w * d], [b, 2, h * d], [b, 3, h * d]]);
-      const total = sides.reduce((sum, s) => sum + s[2], 0);
+      rows.forEach(([a, b, front, back], r) => {
+        for (let c = a; c <= b; c++) for (let z = front; z <= back; z++) cells.add([c, r, z].join());
+      });
+      for (const loose of ["-3,2,-1", "3,2,-1", "0,4,-1"]) cells.add(loose); // hanging off the edges
+      for (const cell of cells) {
+        const [c, r, z] = cell.split(",").map(Number);
+        const free = (dc, dr, dz) => !cells.has([c + dc, r + dr, z + dz].join());
+        box([c * C, G + (r + 0.5) * C, z * C], [C * 0.48, C * 0.48, C * 0.48], r ? 2 : 1, r ? 1.2 : 0.85, r ? 0.6 : 0.5, [free(0, 0, -1), free(0, -1, 0), free(-1, 0, 0), free(1, 0, 0)]);
+      }
+      box([-0.3, G + 4.6 * C, 0], [0.036, 0.036, 0.036], 2, 1.6, 0.6); // two small cubes adrift below
+      box([0.27, G + 4.05 * C, -0.05], [0.028, 0.028, 0.028], 2, 1.6, 0.6);
+      box([-0.4, G - 0.09, 0.06], [0.024, 0.09, 0.024], 2, 1.6, 0.5); // a tiny tree
+      box([-0.4, G - 0.24, 0.06], [0.1, 0.07, 0.1], 1, 1.2, 0.45);
+      box([-0.4, G - 0.36, 0.06], [0.06, 0.05, 0.06], 1, 1.2, 0.45);
+
+      let sum = 0;
+      const ends = faces.map((f) => (sum += f.weight));
       const waving = [];
+      this.tints = [];
       for (let i = 0; i < n; i++) {
-        let at = rnd() * total;
-        const [b, side] = sides.find((s) => (at -= s[2]) <= 0) || sides[0];
-        const [x, y, z, w, h, d] = boxes[b];
-        const eye = b === 0 && side === 0 && rnd() < 0.4;
-        const rim = eye || rnd() < 0.34;
+        const at = rnd() * sum;
+        const f = faces[ends.findIndex((e) => e >= at)];
+        this.tints[i] = f.tint;
         let p = rnd() * 2 - 1;
         let q = rnd() * 2 - 1;
-        if (eye) [p, q] = [Math.sign(p) * 0.4 + p * 0.13, q * 0.24 - 0.05];
-        else if (rim && rnd() < 0.5) p = Math.sign(p) * (1 - rnd() * 0.03);
+        if (f.head) {
+          // A short cylinder: two eyes and a smile in front, bright rims, and a faint wall and top.
+          const { x, y, r, h } = f.head;
+          const kind = rnd();
+          let a = p * 1.9; // angle around the front half
+          let up = q;
+          let far = 1;
+          let light = 0.5;
+          if (kind < 0.14) [a, up, light] = [Math.sign(p) * 0.36 + p * 0.09, -0.2 + q * 0.17, 1];
+          else if (kind < 0.24) [a, up, light] = [p * 0.52, 0.42 - p * p * 0.2 + q * 0.03, 1];
+          else if (kind < 0.62) [a, up, light] = [p * Math.PI, kind < 0.45 ? -1 : 1, kind < 0.45 ? 1 : 0.8];
+          else if (kind < 0.74) [a, up, far, light] = [p * Math.PI, -1, Math.sqrt(rnd()), 0.7];
+          add(x + Math.sin(a) * r * far, y + up * h, -Math.cos(a) * r * far, light, 0, 0.014, 0, 0);
+          continue;
+        }
+        const { at: [x, y, z], half: [w, h, d], side, arm } = f;
+        const rim = rnd() < f.rim;
+        if (rim && rnd() < 0.5) p = Math.sign(p) * (1 - rnd() * 0.03);
         else if (rim) q = Math.sign(q) * (1 - rnd() * 0.03);
         const spot = side === 0 ? [p * w, q * h, -d] : side === 1 ? [p * w, -h, q * d] : [side === 2 ? -w : w, p * h, q * d];
         const light = rim ? 1 : [0.62, 0.8, 0.3, 0.3][side];
-        if (b === arm) waving[i] = [spot[0] + x, spot[1] + y, spot[2] + z];
-        add(b === arm ? 0 : spot[0] + x, b === arm ? 0 : spot[1] + y, b === arm ? 0 : spot[2] + z, light, 0, 0.006, 0, 0);
+        if (arm) waving[i] = [spot[0] + x, spot[1] + y, spot[2] + z];
+        add(arm ? 0 : spot[0] + x, arm ? 0 : spot[1] + y, arm ? 0 : spot[2] + z, light, 0, 0.014, 0, 0);
       }
       return (i, t, out) => {
         const p = waving[i];
         if (!p) return;
         const a = 0.5 + Math.sin(t * 2.4) * 0.2;
-        out[0] += 0.33 + p[0] * Math.cos(a) - p[1] * Math.sin(a);
-        out[1] += -0.26 + p[0] * Math.sin(a) + p[1] * Math.cos(a);
+        out[0] += X + 2.95 * S + p[0] * Math.cos(a) - p[1] * Math.sin(a);
+        out[1] += G - 7 * S + p[0] * Math.sin(a) + p[1] * Math.cos(a);
         out[2] += p[2];
       };
     },
@@ -695,9 +744,13 @@ class Field {
     const team = share((s) => s.form.team);
     const words = team ? (from.form.team ? from : to).points : null;
     const tones = [bright, soft, blend(bright, MAIZE, team), blend(soft, MAIZE, team), blend(bright, BLUE, team), blend(soft, BLUE, team)];
+    // Grass and dirt: which particles take which colour, and every tone mixed with it.
+    const land = share((s) => s.form.tints);
+    const tints = land ? (from.form.tints ? from : to).form.tints : null;
+    const ground = land ? GROUND.map((c) => tones.map((tone) => blend(tone, c, land))) : null;
     const spins = [base, from, to || from].map((s) => this.spin(s.form, t));
-    // Overlapping particles add up to a brighter colour. The team colours would turn yellow and cyan, so they cover each other.
-    if (team > 0.5) ctx.globalCompositeOperation = "source-over";
+    // Overlapping particles add up to a brighter colour. Coloured ones would turn into other colours, so they cover each other.
+    if (team > 0.5 || land > 0.5) ctx.globalCompositeOperation = "source-over";
     const reach = 170 * 170;
     const out = [0, 0, 0, 0];
     const end = [0, 0, 0, 0];
@@ -733,9 +786,11 @@ class Field {
       const s = (i < warm ? 2.2 : 0.75 + p[8] * p[8] * 1.35) * depth;
       ctx.globalAlpha = alpha;
       const blue = team && (solid ? words[i] : p)[1] > 0;
-      ctx.fillStyle = i < warm ? MAIZE : tones[(p[8] > 0.45 ? 0 : 1) + (team ? (blue ? 4 : 2) : 0)];
+      const tone = (p[8] > 0.45 ? 0 : 1) + (team ? (blue ? 4 : 2) : 0);
+      const tint = solid && tints ? tints[i] : 0;
+      ctx.fillStyle = i < warm ? MAIZE : (tint ? ground[tint - 1] : tones)[tone];
       ctx.fillRect(px, py, s, s);
-      if (solid && alpha > 0.35 && i % 9 === 0) {
+      if (solid && alpha > 0.35 && i % 9 === 0 && !(tint && land > 0.5)) {
         const warmth = team && !blue ? team : 0;
         ctx.globalAlpha = alpha * 0.3 * (1 - warmth);
         if (warmth < 1) ctx.drawImage(glow, px - 7, py - 7, 14, 14);
@@ -784,7 +839,7 @@ function tick(now) {
   for (const f of fields) if (f.visible && f.w) f.step(clock);
 }
 function update() {
-  const run = !reduced.matches && !document.hidden && fields.some((f) => f.visible);
+  const run = !reduced.matches && !root.classList.contains("paused") && !document.hidden && fields.some((f) => f.visible);
   if (run && !frame) {
     last = performance.now();
     frame = requestAnimationFrame(tick);
@@ -815,6 +870,22 @@ reduced.addEventListener("change", () => {
     f.draw(STILL);
   }
 });
+
+// "Pause motion" in the hero stops every form and the blinking cursor. no-js.js restores the choice on the next page.
+const motion = document.getElementById("motion");
+if (motion) {
+  const label = () => (motion.textContent = root.classList.contains("paused") ? "Play motion" : "Pause motion");
+  label();
+  motion.addEventListener("click", () => {
+    const paused = root.classList.toggle("paused");
+    try {
+      if (paused) localStorage.setItem("motion", "paused");
+      else localStorage.removeItem("motion");
+    } catch {} // storage can be blocked; the button still works on this page
+    label();
+    update();
+  });
+}
 
 if (cursor) {
   window.addEventListener(

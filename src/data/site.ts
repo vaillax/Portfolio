@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 //  ALL SITE CONTENT LIVES HERE.
-//  Edit text below and the site updates. Search for "TODO" to find placeholders.
+//  Edit text below and the site updates.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const profile = {
@@ -69,10 +69,14 @@ export const about = {
     ],
   },
   skills: [
-    { group: "Languages", items: ["C++", "Python", "JavaScript", "HTML/CSS", "R", "Lua"] },
+    { group: "Languages", items: ["C++", "Python", "JavaScript", "TypeScript", "HTML/CSS", "R", "Lua"] },
     {
       group: "Tools",
       items: [
+        "React",
+        "Next.js",
+        "Playwright",
+        "GitHub Actions",
         "Git/GitHub",
         "Supabase",
         "Vercel",
@@ -107,7 +111,7 @@ export type Job = {
 export const experience: Job[] = [
   {
     company: "Ross School of Business",
-    role: "Development Summer Intern (D-SIP)",
+    role: "Development Summer Intern (D-SIP), Office of Advancement (fundraising)",
     location: "Ann Arbor, MI",
     dates: "May 2026 – Aug 2026",
     more: { label: "Read the case study", href: "/projects/ross-ai-agent/" },
@@ -174,8 +178,8 @@ export type Project = {
   /** Particle form behind a featured project (see `forms` in public/scripts/field.js). */
   field?: "code" | "paths" | "lattice" | "shards";
   /**
-   * Path under /public to a 1200×675 .webp, e.g. "/projects/jarvis.webp". A 640px-wide copy
-   * named "jarvis-640.webp" must sit beside it. Leave null to show the particle form alone.
+   * Path under /public to a 1200×675 .webp, e.g. "/projects/my-project.webp". A 640px-wide copy
+   * named "my-project-640.webp" must sit beside it. Leave null to show the particle form alone.
    */
   image: string | null;
   /** Describes what the screenshot shows, for screen readers. */
@@ -195,7 +199,8 @@ export const projects: Project[] = [
     summary: {
       what: "Events, RSVPs, and QR-code check-in for the club, built to replace the Google Form.",
       did: "I made the product, architecture, and security decisions and built it with AI coding tools.",
-      result: "Live since November 2026, with 350+ automated tests.",
+      result:
+        "It opened publicly on November 29, 2026. Check-in ran at its first event on December 10, and the full switch is planned for Winter 2027. 350+ automated tests run behind it.",
     },
     tags: ["Next.js", "TypeScript", "Supabase", "Playwright", "GitHub Actions"],
     slug: "roblox-at-um",
@@ -213,7 +218,7 @@ export const projects: Project[] = [
     kicker: "Ross · May 2026 – Aug 2026",
     summary: {
       what: "An n8n workflow with OpenAI agents that handles research briefs, contact reports, event prep, follow-up emails, and discovery outreach.",
-      did: "I turned staff needs into requirements, built it, and documented it.",
+      did: "As a Development Summer Intern (D-SIP) in the Office of Advancement (fundraising), I turned staff needs into requirements, built it, and documented it.",
       result: "10+ gift officers used it, and it cut their admin and prep time by 20%.",
     },
     tags: ["n8n", "OpenAI agents", "Google Workspace"],
@@ -236,7 +241,7 @@ export const projects: Project[] = [
     title: "Behavioral Ontology for a Small Language Model",
     kicker: "TrubAI · Jan 2026 – Dec 2026",
     summary: {
-      what: "The foundation for the model's behavioral decision-making layer.",
+      what: "TrubAI is building a small language model for decision-making in urban systems. The ontology defines the behavior concepts it works with.",
       did: "I built the ontology and translated behavioral science research into taxonomies a machine can read.",
     },
     tags: ["Ontology", "JSON", "Python"],
@@ -245,7 +250,7 @@ export const projects: Project[] = [
     field: "lattice",
     image: "/projects/trubai-ontology.webp",
     imageAlt:
-      "TrubAI web app screen titled Locate the issue: an address form and analysis-area controls beside a street map of Detroit.",
+      "TrubAI web app screen titled Locate the issue: an address form and analysis-area controls beside a blurred street map.",
     featured: true,
   },
   {
@@ -262,18 +267,6 @@ export const projects: Project[] = [
     image: "/projects/shattered-reach.webp",
     imageAlt:
       "Shattered Reach lobby island in Roblox Studio: a broken stone arch with a glowing crystal, between the Rewards and Elements stations, with a floating island in the sky behind it.",
-    featured: true,
-  },
-  {
-    title: "JARVIS Voice Assistant",
-    hidden: true, // TODO: remove once filled in
-    kicker: "Personal project",
-    // TODO: not on resume. Describe the stack (speech-to-text, LLM, TTS) and what it can do.
-    description:
-      "A personal voice assistant inspired by JARVIS. TODO: describe the pipeline (wake word → speech-to-text → LLM → actions/TTS), the stack, and what it can do.",
-    tags: ["Python", "Voice", "AI"], // TODO: confirm stack
-    image: null, // TODO: e.g. "/projects/jarvis.png"
-    links: [{ label: "Code", href: "#" }], // TODO: GitHub repo or remove
     featured: true,
   },
   {
@@ -423,7 +416,7 @@ export const caseStudies: CaseStudy[] = [
     description:
       "How I built BriefBlue, an AI admin agent for gift officers. This n8n workflow with OpenAI agents cut their admin and prep time by 20% at the Ross School of Business.",
     facts: [
-      { label: "Role", value: "Development Summer Intern (D-SIP)" },
+      { label: "Role", value: "Development Summer Intern (D-SIP), Office of Advancement (fundraising)" },
       { label: "Dates", value: "May 2026 – Aug 2026" },
     ],
     stack: ["n8n", "OpenAI agents", "Google Workspace"],
@@ -439,7 +432,7 @@ export const caseStudies: CaseStudy[] = [
       {
         heading: "My role",
         paragraphs: [
-          "I was a summer intern on the development side of the school.",
+          "I was a summer intern in the Office of Advancement, the school's fundraising office.",
           "I turned what staff needed into technical requirements, built the workflow in n8n, and documented the approach so it can be reused.",
         ],
       },

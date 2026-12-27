@@ -1,13 +1,17 @@
 const nav = document.getElementById("nav");
 const btn = nav.querySelector(".toggle");
+const page = [...document.body.children].filter((el) => el !== nav && el.tagName !== "SCRIPT");
 const setOpen = (open) => {
   nav.classList.toggle("open", open);
   btn.setAttribute("aria-expanded", String(open));
   btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   document.body.style.overflow = open ? "hidden" : "";
+  page.forEach((el) => (el.inert = open)); // nothing behind the menu can take focus
 };
 btn.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
-nav.querySelectorAll("#menu a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+// The menu only exists on narrow windows, so a wider one must not stay locked.
+window.matchMedia("(min-width: 761px)").addEventListener("change", (e) => e.matches && setOpen(false));
 window.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || !nav.classList.contains("open")) return;
   setOpen(false);

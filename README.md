@@ -8,7 +8,7 @@ Astro static site. Near-black theme, light wide titles, maize & blue accents, a 
 - `npm run preview` — serve the built site
 
 ## Editing content
-**All text lives in `src/data/site.ts`.** Search it for `TODO` to find placeholders (only the hidden JARVIS project has any).
+**All text lives in `src/data/site.ts`.**
 - Project images: put a 1200×675 `.webp` in `public/projects/` with a 640px copy named `<name>-640.webp`, then set `image: "/projects/<name>.webp"`
 - Featured projects also need `slug`, `indexLabel` (name in the index) and `field` (particle form)
 - Case study pages: add an entry to `caseStudies` and set `caseStudy` on the matching project. The page and sitemap entry are generated.

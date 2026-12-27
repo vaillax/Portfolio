@@ -32,7 +32,11 @@ const [first, ...rest] = profile.name.split(" ");
       <p class="label meta">{profile.location} <span aria-hidden="true">/</span> U-M <span aria-hidden="true">/</span> Class of {profile.graduation.split(" ")[1]}</p>
     </div>
 
-    <a class="label scroll" href="#highlights" data-quiet><span aria-hidden="true">↓</span> Scroll down</a>
+    <div class="foot" data-quiet>
+      <a class="label scroll" href="#highlights"><span aria-hidden="true">↓</span> Scroll down</a>
+      <!-- field.js runs this button and swaps its label. -->
+      <button class="label motion" id="motion" type="button">Pause motion</button>
+    </div>
   </div>
 </section>
 
@@ -118,6 +122,39 @@ const [first, ...rest] = profile.name.split(" ");
   .scroll {
     display: none;
   }
+  .motion {
+    position: absolute;
+    top: 5rem;
+    left: var(--gutter);
+    min-height: 2.75rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .motion::before {
+    content: "❚❚ ";
+    content: "❚❚ " / "";
+    font-size: 0.6rem;
+    vertical-align: 0.1em;
+  }
+  :global(.paused) .motion::before {
+    content: "▶ ";
+    content: "▶ " / "";
+  }
+  .motion:hover {
+    color: var(--text);
+  }
+  /* Nothing to pause without the script or with reduced motion. */
+  :global(.no-js) .motion {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion {
+      display: none;
+    }
+  }
 
   @media (min-width: 640px) {
     .hero {
@@ -131,6 +168,12 @@ const [first, ...rest] = profile.name.split(" ");
     }
     .copy {
       max-width: 30rem;
+    }
+    .motion {
+      top: auto;
+      bottom: 2.5rem;
+      left: auto;
+      right: var(--gutter);
     }
     .actions {
       grid-template-columns: repeat(3, auto);
@@ -165,13 +208,21 @@ const [first, ...rest] = profile.name.split(" ");
       max-width: none;
       align-self: center;
     }
-    .scroll {
-      display: block;
+    .foot {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
       grid-area: 1 / 1;
       align-self: end;
       justify-self: start;
+      margin-bottom: 0.75rem;
+    }
+    .motion {
+      position: static;
+    }
+    .scroll {
+      display: block;
       padding: 0.5rem 0;
-      margin-bottom: 1.25rem;
       transition: color 0.2s;
     }
     .scroll:hover {
